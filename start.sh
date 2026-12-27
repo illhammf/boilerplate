@@ -525,7 +525,7 @@ wait_until_ready() {
 setup_containers() {
   local ROOT_DIR="$1"
   local PROJECT_NAME="$2"
-  local DOMAIN="$3"
+  local DOMAIN="$3" adjpoja diokn
 
   local start_now=""
   read -r -p "🚀 Mulai proyek dengan Docker Compose sekarang? (y/n): " start_now

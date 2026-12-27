@@ -1,0 +1,133 @@
+/* Tema dokumentasi Boilerplate.
+   Warnanya diambil dari terminal Ubuntu, tempat start.sh dijalankan. */
+
+:root {
+  --bp-terminal: #300a24;
+  --bp-terminal-bar: #451a38;
+  --bp-terminal-text: #f6eef3;
+  --bp-terminal-dim: #c9a9bf;
+  --bp-orange: #e95420;
+  --bp-orange-soft: #ff9a72;
+  --bp-green: #8ae234;
+}
+
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: #300a24;
+  --md-primary-fg-color--light: #451a38;
+  --md-primary-fg-color--dark: #1f0617;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #ffffffb3;
+}
+
+[data-md-color-scheme="default"][data-md-color-accent="custom"] {
+  --md-typeset-a-color: #77216f;
+  --md-accent-fg-color: #b83a0c;
+  --md-accent-fg-color--transparent: #e954201a;
+  --bp-line: #e3d6de;
+  --bp-tint: #f8f2f6;
+  --bp-muted: #6a5563;
+  --bp-step: #77216f;
+}
+
+[data-md-color-scheme="slate"][data-md-color-accent="custom"] {
+  --md-hue: 316;
+  --md-typeset-a-color: #e9a3dd;
+  --md-accent-fg-color: #ff9a72;
+  --md-accent-fg-color--transparent: #ff9a721f;
+  --bp-line: #54404e;
+  --bp-tint: #2f2029;
+  --bp-muted: #c3aebb;
+  --bp-step: #e9a3dd;
+}
+
+/* ---------- Dasar ---------- */
+
+.md-typeset { font-size: 0.8rem; line-height: 1.7; }
+.md-typeset h1 { color: inherit; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 1rem; }
+.md-typeset h2 { font-weight: 700; letter-spacing: -0.01em; margin-top: 2.4em; }
+.md-typeset h3 { font-weight: 700; }
+.md-typeset code { font-size: 0.92em; }
+.md-content__inner > p,
+.md-content__inner > ul,
+.md-content__inner > ol { max-width: 36rem; }
+.md-header__button.md-logo img { border-radius: 50%; object-fit: cover; }
+.md-typeset table:not([class]) { font-size: 0.72rem; }
+.md-typeset table:not([class]) th { min-width: 6rem; }
+.md-typeset table:not([class]) td code { white-space: nowrap; }
+.md-typeset .admonition, .md-typeset details { font-size: 0.75rem; }
+
+.md-typeset .md-button { border-radius: 0.2rem; padding: 0.5em 1.3em; }
+.md-typeset .md-button--primary { background: #300a24; border-color: #300a24; color: #fff; }
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary { background: #e9a3dd; border-color: #e9a3dd; color: #300a24; }
+.md-typeset .md-button--primary:is(:hover, :focus) { background: var(--bp-orange); border-color: var(--bp-orange); color: #300a24; }
+.md-typeset a:focus-visible, .md-typeset input:focus-visible { outline: 2px solid var(--bp-orange); outline-offset: 2px; }
+
+/* ---------- Beranda ---------- */
+
+.bp-hero { margin: 0.4rem 0 1.6rem; }
+.md-typeset .bp-hero h1 { font-size: clamp(1.7rem, 4.6vw, 2.7rem); max-width: 18em; margin: 0 0 0.6rem; text-wrap: balance; }
+.md-typeset .bp-hero > p { font-size: 0.95rem; max-width: 38rem; margin: 0 0 1.4rem; }
+
+.bp-term { background: var(--bp-terminal); color: var(--bp-terminal-text); border-radius: 0.4rem 0.4rem 0 0; overflow: hidden; font-family: var(--md-code-font-family); font-size: 0.85rem; line-height: 1.75; }
+.bp-term__bar { background: var(--bp-terminal-bar); padding: 0.25rem 0.8rem; text-align: center; font-family: var(--md-text-font-family); font-size: 0.68rem; }
+.bp-term__body { padding: 1rem 1.2rem 1.2rem; }
+.bp-term__prompt { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; }
+.bp-term__prompt b { color: var(--bp-green); font-weight: 700; }
+.md-typeset .bp-term input { flex: 1 1 11rem; min-width: 0; max-width: 20rem; font: inherit; color: #fff; background: #4b1a3b; border: 0; border-bottom: 2px solid var(--bp-orange); border-radius: 0; padding: 0.1rem 0.5rem; }
+.bp-term input::placeholder { color: var(--bp-terminal-dim); }
+.md-typeset .bp-term dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0 0.8rem; margin: 0.9rem 0 0; }
+.md-typeset .bp-term dt { color: var(--bp-terminal-dim); margin: 0; }
+.md-typeset .bp-term dd { margin: 0; overflow-wrap: anywhere; }
+.md-typeset .bp-term__note { font-family: var(--md-text-font-family); color: var(--bp-terminal-dim); font-size: 0.72rem; margin: 0.9rem 0 0; max-width: 42rem; }
+.md-typeset .bp-term__note[data-error="true"] { color: var(--bp-orange-soft); }
+.bp-hero__actions { background: var(--bp-tint); border-radius: 0 0 0.4rem 0.4rem; padding: 1rem 1.2rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.md-typeset .bp-hero__actions p { margin: 0; flex: 1 1 14rem; }
+
+/* Daftar jalur: baris yang seluruh lebarnya bisa dibaca seperti daftar isi */
+.md-typeset .bp-paths { list-style: none; margin: 1rem 0; padding: 0; max-width: none; border-top: 1px solid var(--bp-line); }
+.md-typeset .bp-paths li { margin: 0; padding: 0.75rem 0; border-bottom: 1px solid var(--bp-line); display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 0 1.4rem; }
+.md-typeset .bp-paths a { font-weight: 700; }
+
+/* Langkah berurutan */
+.md-typeset ol.bp-steps { list-style: none; counter-reset: bp; margin: 1.2rem 0; padding: 0; max-width: 40rem; }
+.md-typeset ol.bp-steps > li { counter-increment: bp; position: relative; margin: 0; padding: 0 0 1.1rem 2.6rem; }
+.md-typeset ol.bp-steps > li::before { content: counter(bp); position: absolute; left: 0; top: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--bp-step); color: var(--bp-step); background: var(--md-default-bg-color); font-weight: 700; font-size: 0.72rem; display: grid; place-items: center; z-index: 1; }
+.md-typeset ol.bp-steps > li:not(:last-child)::after { content: ""; position: absolute; left: 0.75rem; top: 1.6rem; bottom: 0; width: 2px; background: var(--bp-line); }
+.md-typeset ol.bp-steps > li > :is(strong, p:first-child > strong) { font-size: 0.85rem; }
+
+/* ---------- Nama proyek dan daftar periksa ---------- */
+
+.bp-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.7rem; background: var(--bp-tint); border-radius: 0.2rem; padding: 0.6rem 0.9rem; margin: 0 0 1.4rem; font-size: 0.75rem; }
+.md-typeset .bp-name input { font-family: var(--md-code-font-family); font-size: 0.8rem; color: var(--md-default-fg-color); background: var(--md-default-bg-color); border: 1px solid var(--bp-muted); border-radius: 0.15rem; padding: 0.15rem 0.5rem; width: 13rem; max-width: 100%; }
+.bp-name span { color: var(--bp-muted); }
+
+.bp-check { background: var(--bp-tint); border-radius: 0.2rem; padding: 0.3rem 1rem 0.6rem; margin: 1.2rem 0; }
+.md-typeset .bp-check ul { margin-top: 0.6rem; }
+.bp-check__bar { height: 0.35rem; background: var(--bp-line); border-radius: 1rem; overflow: hidden; margin-top: 0.8rem; }
+.bp-check__bar i { display: block; height: 100%; width: 0; background: var(--bp-orange); transition: width 0.25s; }
+.md-typeset .bp-check__text { margin: 0.35rem 0 0; font-size: 0.72rem; color: var(--bp-muted); }
+
+.mermaid { margin: 1.2rem 0; }
+
+@media (max-width: 44.9em) {
+  .md-typeset .bp-paths li { grid-template-columns: 1fr; }
+  .md-typeset .bp-term dl { grid-template-columns: 1fr; }
+  .md-typeset .bp-term dd { margin-bottom: 0.4rem; }
+  .bp-term__body { padding: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-check__bar i { transition: none; }
+}
+
+/* ---------- Penyesuaian komponen Material ---------- */
+
+[dir] .md-typeset .bp-paths,
+[dir] .md-typeset .bp-paths li { margin-left: 0; }
+[dir] .md-typeset ol.bp-steps,
+[dir] .md-typeset ol.bp-steps > li { margin-left: 0; }
+.md-typeset .bp-check .task-list-indicator::before { background-color: var(--bp-muted); opacity: 0.55; }
+.md-typeset .bp-check [type="checkbox"]:checked + .task-list-indicator::before { background-color: var(--bp-check, #0e8420); opacity: 1; }
+[data-md-color-scheme="slate"] { --bp-check: #8ae234; }
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) { color: #e9a3dd; border-color: #e9a3dd; }
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):is(:hover, :focus) { background: var(--bp-orange); border-color: var(--bp-orange); color: #300a24; }
