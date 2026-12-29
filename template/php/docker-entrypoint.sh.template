@@ -1,200 +1,110 @@
 #!/bin/bash
-set -e
+# Berjalan setiap kali kontainer menyala. Tidak pernah menghapus data:
+# database hanya diisi data awal kalau memang masih kosong (lihat artisan project:start).
+set -euo pipefail
 
-echo "🚀 Starting Laravel container setup..."
+# Service queue dan scheduler memakai image yang sama. Langsung jalankan perintahnya.
+if [ "${1:-}" != "php-fpm" ]; then
+  exec "$@"
+fi
 
 APP_DIR="/var/www/html"
 ENV_FILE="$APP_DIR/.env"
+cd "$APP_DIR"
+rm -f /tmp/app-ready
 
-# Step 1: Create Laravel project if not already present
-if [ -z "$(find "$APP_DIR" -mindepth 1 -not -path "$APP_DIR/.gitkeep" -print -quit)" ]; then
-  echo "📦 Creating Laravel project (fila-starter)..."
-  composer create-project --prefer-dist raugadh/fila-starter:2.0 . --no-interaction
-else
-  echo "✅ Laravel project already exists. Skipping create-project."
-fi
+# Mengisi satu baris KEY=VALUE di src/.env
+set_env() {
+  local TMP
+  TMP=$(mktemp)
+  KEY="$1" VALUE="$2" awk '
+    BEGIN { key = ENVIRON["KEY"]; line = key "=\"" ENVIRON["VALUE"] "\"" }
+    index($0, key "=") == 1 { if (!done) print line; done = 1; next }
+    { print }
+    END { if (!done) print line }
+  ' "$ENV_FILE" >"$TMP"
+  cat "$TMP" >"$ENV_FILE"
+  rm -f "$TMP"
+}
 
-# Step 2: Create .env ONLY if it doesn't exist (never overwrite)
+get_env() {
+  grep -E "^$1=" "$ENV_FILE" | head -n1 | cut -d= -f2- | tr -d "\"' \r" || true
+}
+
+echo "🚀 Menyiapkan Laravel..."
+
+# 1. src/.env dibuat dari .env.example. Kalau sudah ada, tidak disentuh.
 if [ ! -f "$ENV_FILE" ]; then
-  echo "📄 Creating .env file with environment variables..."
+  echo "📄 Membuat src/.env..."
+  cp "$APP_DIR/.env.example" "$ENV_FILE"
+  set_env APP_NAME "$BP_PROJECT_NAME"
+  set_env APP_URL "https://${BP_PROJECT_NAME}.test"
+  set_env DB_DATABASE "$BP_PROJECT_NAME"
+  set_env DB_USERNAME "$BP_DB_USERNAME"
+  set_env DB_PASSWORD "$BP_DB_PASSWORD"
+  set_env ADMIN_EMAIL "$BP_ADMIN_EMAIL"
+  set_env ADMIN_PASSWORD "$BP_ADMIN_PASSWORD"
+fi
+# Bisa dibaca PHP (grup www-data) dan pemilik folder, tidak oleh pengguna lain
+chown "$(stat -c %u "$APP_DIR")":www-data "$ENV_FILE"
+chmod 640 "$ENV_FILE"
 
-  cat <<EOF > "$ENV_FILE"
-APP_NAME="${PROJECT_NAME}"
-APP_ENV=local
-APP_KEY=
-APP_DEBUG=true
-APP_TIMEZONE='Asia/Jakarta'
-APP_URL="https://${PROJECT_NAME}.test"
-ASSET_URL="https://${PROJECT_NAME}.test"
-DEBUGBAR_ENABLED=false
-ASSET_PREFIX=
-# ASSET_PREFIX=/dev/kit/public example in case deployed inside a folder
-
-APP_LOCALE=id
-APP_FALLBACK_LOCALE=en
-APP_FAKER_LOCALE=id_ID
-
-APP_MAINTENANCE_DRIVER=file
-# APP_MAINTENANCE_STORE=database
-
-PHP_CLI_SERVER_WORKERS=4
-
-BCRYPT_ROUNDS=12
-
-LOG_CHANNEL=stack
-LOG_STACK=single
-LOG_DEPRECATIONS_CHANNEL=null
-LOG_LEVEL=debug
-
-DB_CONNECTION=mariadb
-DB_HOST=db
-DB_PORT=3306
-DB_DATABASE="${PROJECT_NAME}"
-DB_USERNAME=root
-DB_PASSWORD=p455w0rd
-
-SESSION_DRIVER=database
-SESSION_LIFETIME=120
-SESSION_ENCRYPT=true
-SESSION_PATH=/
-SESSION_DOMAIN=null
-
-BROADCAST_CONNECTION=log
-FILESYSTEM_DISK=local
-QUEUE_CONNECTION=database
-
-CACHE_STORE=database
-# CACHE_PREFIX=
-
-MEMCACHED_HOST=127.0.0.1
-
-REDIS_CLIENT=phpredis
-REDIS_HOST=127.0.0.1
-REDIS_PASSWORD=null
-REDIS_PORT=6379
-
-MAIL_MAILER=log
-MAIL_SCHEME=null
-MAIL_HOST=127.0.0.1
-MAIL_PORT=2525
-MAIL_USERNAME=null
-MAIL_PASSWORD=null
-MAIL_FROM_ADDRESS="hello@example.com"
-MAIL_FROM_NAME="\${APP_NAME}"
-
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_DEFAULT_REGION=us-east-1
-AWS_BUCKET=
-AWS_USE_PATH_STYLE_ENDPOINT=false
-
-VITE_APP_NAME="\${APP_NAME}"
-EOF
-else
-  echo "✅ .env file already exists. Keeping existing values."
+# 2. Dependensi Composer. Biasanya sudah dipasang start.sh sebelum kontainer menyala.
+if [ ! -f vendor/autoload.php ]; then
+  echo "📦 Memasang dependensi Composer..."
+  composer install --no-interaction --prefer-dist
 fi
 
-# Step 3: Wait for DB connection (host should match DB_HOST in .env)
-DB_HOST=$(grep '^DB_HOST=' "$ENV_FILE" | cut -d '=' -f2)
-DB_PORT=$(grep '^DB_PORT=' "$ENV_FILE" | cut -d '=' -f2)
+# 3. Kunci aplikasi, hanya kalau masih kosong
+if ! grep -qE '^APP_KEY="?base64:' "$ENV_FILE"; then
+  echo "🔐 Membuat APP_KEY..."
+  php artisan key:generate --force
+fi
 
-DB_HOST=${DB_HOST:-db}
-DB_PORT=${DB_PORT:-3306}
+# 4. Izin folder. Angka 2 di depan membuat file baru otomatis milik grup www-data,
+#    jadi file yang dibuat lewat "dca" (root) tetap bisa ditulis PHP.
+mkdir -p storage/app/public storage/app/private storage/logs bootstrap/cache \
+  storage/framework/cache/data storage/framework/sessions storage/framework/views
+chown -R www-data:www-data storage bootstrap/cache
+find storage bootstrap/cache -type d -exec chmod 2775 {} +
+[ -L public/storage ] || php artisan storage:link --relative || true
 
-echo "⏳ Waiting for database at $DB_HOST:$DB_PORT..."
-
-# Timeout after 30 attempts (1 minute)
+# 5. Tunggu database
+DB_HOST=$(get_env DB_HOST)
+DB_PORT=$(get_env DB_PORT)
 RETRIES=30
-until nc -z "$DB_HOST" "$DB_PORT"; do
+until timeout 2 bash -c "</dev/tcp/${DB_HOST:-db}/${DB_PORT:-3306}" 2>/dev/null; do
+  RETRIES=$((RETRIES - 1))
   if [ "$RETRIES" -le 0 ]; then
-    echo "❌ Timeout waiting for database. Exiting."
+    echo "❌ Database ${DB_HOST:-db}:${DB_PORT:-3306} tidak menjawab."
     exit 1
   fi
-  echo "Waiting for DB..."
+  echo "⏳ Menunggu database..."
   sleep 2
-  RETRIES=$((RETRIES - 1))
 done
 
-echo "✅ Database is ready!"
-
-# Step 4: Install dependencies if not already installed
-if [ ! -d "$APP_DIR/vendor" ]; then
-  echo "📦 Installing composer dependencies..."
-  composer install --no-interaction --prefer-dist --optimize-autoloader
+# 6. Migration, dan data awal kalau database masih kosong. Kalau migration gagal, PHP
+#    tetap dinyalakan supaya pesan error terlihat di browser dan "dca migrate" bisa diulang.
+if ! php artisan project:start; then
+  echo "⚠️  Migration atau data awal GAGAL. Perbaiki file-nya, lalu jalankan: dca migrate"
 fi
 
-# Step 5: Generate app key ONLY if APP_KEY is still empty
-if ! grep -q '^APP_KEY=base64:' "$ENV_FILE"; then
-  echo "🔐 Generating Laravel app key..."
-  php artisan key:generate --force
-else
-  echo "✅ APP_KEY already set. Skipping key generation."
-fi
-
-# Step 6: Create necessary folders and set permissions
-echo "🔧 Fixing permissions..."
-mkdir -p "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
-chmod -R 775 "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
-chown -R www-data:www-data "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
-
-# Step 7: Run database migrations
-echo "🗃️ Running migrations..."
-php artisan migrate --force
-
-# Step 8: Run custom project init command
-echo "🚀 Running project:init..."
-php artisan project:init || true
-
-# Step 9: Create storage symbolic link
-echo "🔗 Creating storage link..."
-php artisan storage:link || true
-
-# Step 10: Start cron
-echo "🕒 Starting cron service..."
-service cron start
-
-# Step 11: Export development variables from .env to shell
-for VAR in XDEBUG PHP_IDE_CONFIG REMOTE_HOST; do
-  if [ -z "${!VAR}" ] && [ -f "$ENV_FILE" ]; then
-    VALUE=$(grep "^$VAR=" "$ENV_FILE" | cut -d '=' -f 2-)
-    if [ -n "$VALUE" ]; then
-      sed -i "/$VAR/d" ~/.bashrc
-      echo "export $VAR=$VALUE" >> ~/.bashrc
-    fi
-  fi
-done
-. ~/.bashrc
-
-# Step 12: Set REMOTE_HOST default if still not defined
-if [ -z "$REMOTE_HOST" ]; then
-  REMOTE_HOST="host.docker.internal"
-  sed -i "/REMOTE_HOST/d" ~/.bashrc
-  echo "export REMOTE_HOST=\"$REMOTE_HOST\"" >> ~/.bashrc
-  . ~/.bashrc
-fi
-
-# Step 13: Toggle Xdebug support (Xdebug 3 configuration)
-XDEBUG_CONFIG="/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini"
-
-sed -i '/PHP_IDE_CONFIG/d' /etc/cron.d/laravel-scheduler
-
-if [ "${XDEBUG:-false}" == "true" ]; then
-  echo "🐞 Enabling Xdebug..."
-  if [ -n "$PHP_IDE_CONFIG" ]; then
-    echo -e "PHP_IDE_CONFIG=\"$PHP_IDE_CONFIG\"\n$(cat /etc/cron.d/laravel-scheduler)" > /etc/cron.d/laravel-scheduler
-  fi
-  cat <<EOF > "$XDEBUG_CONFIG"
+# 7. Xdebug (atur XDEBUG=true di .env root proyek, lalu dcu)
+XDEBUG_INI="/usr/local/etc/php/conf.d/zz-xdebug.ini"
+if [ "${XDEBUG:-false}" = "true" ]; then
+  echo "🐞 Xdebug aktif di port 9003."
+  cat >"$XDEBUG_INI" <<INI
 zend_extension=xdebug
 xdebug.mode=debug
 xdebug.start_with_request=yes
-xdebug.client_host=${REMOTE_HOST}
+xdebug.client_host=host.docker.internal
 xdebug.client_port=9003
-EOF
+INI
 else
-  echo "🔧 Disabling Xdebug..."
-  rm -f "$XDEBUG_CONFIG"
+  rm -f "$XDEBUG_INI"
 fi
 
-echo "✅ Laravel container setup complete. Ready to serve!"
+touch /tmp/app-ready
+echo "✅ Ready to serve!"
 
-exec "$@"
+exec docker-php-entrypoint "$@"

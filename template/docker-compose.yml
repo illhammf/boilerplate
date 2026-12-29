@@ -1,45 +1,119 @@
+# Dipakai apa adanya oleh setiap proyek baru. Nilai ${...} dibaca dari file .env.
+# Port hanya dibuka untuk laptopmu sendiri (127.0.0.1), bukan untuk seluruh jaringan.
+
 services:
-  {{PROJECT_NAME}}:
+  php:
     build: ./php
-    image: {{PROJECT_NAME}}_php:latest
-    container_name: {{PROJECT_NAME}}
-    hostname: "{{PROJECT_NAME}}"
-    volumes:
-      - ./src:/var/www/html
-      - ./php/www.conf:/usr/local/etc/php-fpm.d/www.conf
-    working_dir: /var/www/html
-    depends_on:
-      - {{PROJECT_NAME}}_db
-
-  {{PROJECT_NAME}}_db:
-    image: mariadb:10.11
-    container_name: {{PROJECT_NAME}}_db
-    restart: unless-stopped
-    tty: true
-    ports:
-      - "13306:3306"
-    volumes:
-      - ./db/data:/var/lib/mysql
-      - ./db/my.cnf:/etc/mysql/conf.d:ro
+    image: ${COMPOSE_PROJECT_NAME}-php
+    container_name: ${COMPOSE_PROJECT_NAME}_php
+    # Dipakai entrypoint untuk mengisi src/.env saat pertama kali menyala. Awalan BP_
+    # disengaja: kalau dinamai DB_PASSWORD, nilainya akan mengalahkan isi src/.env.
     environment:
-      MYSQL_USER: illhammf
-      MYSQL_PASSWORD: p455w0rd1!.
-      MYSQL_ROOT_PASSWORD: p455w0rd
-      TZ: Asia/Jakarta
-      SERVICE_TAGS: dev
-      SERVICE_NAME: {{PROJECT_NAME}}_db
-
-  {{PROJECT_NAME}}_nginx:
-    build: ./nginx
-    image: {{PROJECT_NAME}}_nginx:latest
-    container_name: {{PROJECT_NAME}}_nginx
-    hostname: "{{PROJECT_NAME}}_nginx"
-    ports:
-      - "80:80"
-      - "443:443"
+      BP_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+      BP_DB_USERNAME: ${DB_USERNAME}
+      BP_DB_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+      BP_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      BP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Isi ADMIN_PASSWORD di file .env}
+      XDEBUG: ${XDEBUG:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./src:/var/www/html
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
-      - ./nginx/ssl:/etc/nginx/ssl
     depends_on:
-      - {{PROJECT_NAME}}
+      db:
+        condition: service_healthy
+    # Sehat = migration selesai dan PHP siap melayani
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/app-ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 600s
+    security_opt:
+      - no-new-privileges:true
+
+  # Mengerjakan antrean (email, notifikasi, job). Kode terbaru dibaca setiap job.
+  queue:
+    image: ${COMPOSE_PROJECT_NAME}-php
+    pull_policy: never
+    container_name: ${COMPOSE_PROJECT_NAME}_queue
+    user: www-data
+    command: php artisan queue:listen --tries=3 --timeout=120
+    restart: on-failure:5
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      php:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  # Menjalankan jadwal dari src/routes/console.php
+  scheduler:
+    image: ${COMPOSE_PROJECT_NAME}-php
+    pull_policy: never
+    container_name: ${COMPOSE_PROJECT_NAME}_scheduler
+    user: www-data
+    command: php artisan schedule:work
+    restart: on-failure:5
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      php:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  # Nginx hanya melihat folder public dan file unggahan, jadi src/.env tidak terjangkau
+  nginx:
+    build: ./nginx
+    image: ${COMPOSE_PROJECT_NAME}-nginx
+    container_name: ${COMPOSE_PROJECT_NAME}_nginx
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HTTP_PORT:-80}:80"
+      - "${BIND_IP:-127.0.0.1}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./src/public:/var/www/html/public:ro
+      - ./src/storage/app/public:/var/www/html/storage/app/public:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - php
+    security_opt:
+      - no-new-privileges:true
+
+  db:
+    image: mariadb:10.11
+    container_name: ${COMPOSE_PROJECT_NAME}_db
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${DB_PORT_HOST:-13306}:3306"
+    # Hanya dibaca saat db/data masih kosong. Mengubahnya nanti tidak mengganti password.
+    environment:
+      TZ: Asia/Jakarta
+      MARIADB_DATABASE: ${COMPOSE_PROJECT_NAME}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Isi DB_ROOT_PASSWORD di file .env}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    volumes:
+      - ./db/conf.d:/etc/mysql/conf.d:ro
+      - ./db/data:/var/lib/mysql
+    security_opt:
+      - no-new-privileges:true
+
+  # Kotak masuk email palsu: semua email dari aplikasi berhenti di http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35
+    container_name: ${COMPOSE_PROJECT_NAME}_mailpit
+    # Tolak alamat selain localhost, supaya situs lain tidak bisa mengintip isi email
+    environment:
+      MP_ALLOWED_HOSTS: localhost,127.0.0.1
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${MAILPIT_PORT:-8025}:8025"
+    security_opt:
+      - no-new-privileges:true

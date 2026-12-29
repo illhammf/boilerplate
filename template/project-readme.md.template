@@ -1,0 +1,113 @@
+<div align="center">
+
+# 🚀 {{PROJECT_NAME}}
+
+### Laravel + Filament + Docker
+
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![Filament](https://img.shields.io/badge/Filament-3-F59E0B?style=for-the-badge)
+![MariaDB](https://img.shields.io/badge/MariaDB-10.11-003545?style=for-the-badge&logo=mariadb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
+</div>
+
+> README ini dibuat otomatis oleh Ilham Boilerplate pada {{GENERATED_AT}}. Silakan diedit sesuai proyekmu.
+
+## 📖 Tentang proyek
+
+_Tulis di sini: aplikasi ini untuk siapa, dan masalah apa yang diselesaikan._
+
+## 🌐 Alamat
+
+| Halaman | Alamat |
+|---|---|
+| Website | https://{{DOMAIN}} |
+| Panel admin | https://{{DOMAIN}}/admin |
+| Kotak email percobaan | http://localhost:8025 |
+
+Akun admin dan password database dibuat acak di setiap laptop. Lihat dengan `dcinfo`, atau buka file `.env`.
+
+## 👥 Menjalankan setelah clone
+
+Jalankan dari WSL Ubuntu. Docker, mkcert, dan git harus sudah terpasang.
+
+```bash
+# 1. Clone
+git clone {{REPO_URL}}.git {{PROJECT_NAME}}
+cd {{PROJECT_NAME}}
+
+# 2. Buat .env dan isi password acak
+cp .env.example .env
+chmod 600 .env
+for k in DB_PASSWORD DB_ROOT_PASSWORD ADMIN_PASSWORD; do
+  sed -i "s/^$k=.*/$k=$(openssl rand -hex 12)/" .env
+done
+
+# 3. Buat sertifikat HTTPS
+mkdir -p nginx/ssl
+mkcert -install
+mkcert -cert-file nginx/ssl/{{DOMAIN}}.crt -key-file nginx/ssl/{{DOMAIN}}.key {{DOMAIN}} localhost 127.0.0.1
+
+# 4. Daftarkan domain di WSL
+echo "127.0.0.1 {{DOMAIN}}" | sudo tee -a /etc/hosts
+
+# 5. Nyalakan. Pertama kali butuh beberapa menit: image dibangun dan dependensi dipasang
+docker compose up -d
+```
+
+Tambahkan juga baris `127.0.0.1 {{DOMAIN}}` ke `C:\Windows\System32\drivers\etc\hosts`
+(buka Notepad sebagai Administrator).
+
+## ⚡ Perintah sehari-hari
+
+| Perintah | Fungsi | Tanpa Ilham Boilerplate |
+|---|---|---|
+| `dcu` | Menyalakan proyek | `docker compose up -d` |
+| `dcd` | Mematikan proyek, data tetap ada | `docker compose down` |
+| `dcl` | Mengikuti log | `docker compose logs -f php` |
+| `dcinfo` | Alamat, akun admin, password database | lihat `.env` |
+| `dca migrate` | Menjalankan perintah Artisan | `docker compose exec php php artisan migrate` |
+| `dcm Produk` | Model, migration, seeder, controller | `... php artisan make:model Produk -msc` |
+| `dcf Produk` | Halaman admin dari kolom tabel | `... php artisan make:filament-resource Produk --generate` |
+| `dct` | Menjalankan tes | `... php artisan test` |
+| `dcbackup` | Mencadangkan database ke `cadangan/` | |
+| `dcp "pesan"` | Commit lalu push | |
+
+## 🧩 Membuat fitur baru
+
+```text
+dcm Produk   →  isi migration dan $fillable  →  dca migrate  →  dcf Produk  →  dca project:update
+```
+
+## 📂 Isi folder
+
+```text
+├── src/                  Aplikasi Laravel, tempatmu bekerja
+├── php/  nginx/  db/     Konfigurasi server
+├── cadangan/             Hasil dcbackup, tidak di-commit
+├── .env                  Password lokal, tidak di-commit
+└── docker-compose.yml
+```
+
+## 🚢 Sebelum dipasang di server
+
+Konfigurasi ini dibuat untuk laptop. Langkah lengkap memakai Cloudflare dan Nginx Proxy Manager ada di
+[panduan memasang website ke internet](https://github.com/illhammf/boilerplate/blob/main/ptt/Readme.md). Paling tidak:
+
+- [ ] `APP_ENV=production` dan `APP_DEBUG=false` di `src/.env`
+- [ ] `APP_KEY`, password database, dan password admin yang baru
+- [ ] Sertifikat asli, bukan dari mkcert
+- [ ] `composer install --no-dev --optimize-autoloader` dan `php artisan optimize`
+- [ ] Cadangan database terjadwal
+- [ ] `composer audit` tidak menemukan celah
+
+---
+
+<div align="center">
+
+👨‍💻 **{{GITHUB_USER}}** · {{YEAR}}
+
+> "Konsistensi Mengalahkan Bakat Saat Bakat Tidak Muncul."
+
+</div>

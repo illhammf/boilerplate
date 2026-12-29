@@ -1,0 +1,30 @@
+# Rahasia. .env.example TETAP di-commit.
+.env
+src/.env
+*.key
+*.pem
+.github-token
+.github-user
+auth.json
+
+# Data database dan cadangannya
+db/data/
+cadangan/
+*.sql
+*.sql.gz
+
+# Sertifikat lokal, dibuat ulang di tiap laptop dengan mkcert
+nginx/ssl/
+
+# Dependensi
+src/vendor/
+src/node_modules/
+
+# Catatan kemajuan start.sh
+.setup-state
+
+# Editor dan sistem operasi
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

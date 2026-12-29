@@ -1,43 +1,90 @@
-# Redirect HTTP to HTTPS
+# HTTP dialihkan ke HTTPS
 server {
     listen 80;
     listen [::]:80;
-    server_name {{DOMAIN}};
+    server_name {{DOMAIN}} localhost;
+    server_tokens off;
     return 301 https://$host$request_uri;
 }
 
-# HTTPS server
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
+    http2 on;
+    server_name {{DOMAIN}} localhost;
     server_tokens off;
-    server_name {{DOMAIN}};
+
     root /var/www/html/public;
-    index index.php index.html;
+    index index.php;
 
     ssl_certificate     /etc/nginx/ssl/{{DOMAIN}}.crt;
     ssl_certificate_key /etc/nginx/ssl/{{DOMAIN}}.key;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
 
-    # Batas ukuran request (upload foto KTP/KK dari HP).
-    # Batas per file tetap diatur di validasi Laravel.
+    # Batas ukuran unggahan. Samakan dengan upload_max_filesize di php/local.ini.
     client_max_body_size 20M;
+
+    # Header keamanan untuk file statis. Respons Laravel memakai header yang sama
+    # dari middleware SecurityHeaders, jadi versi dari PHP disembunyikan supaya tidak ganda.
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    fastcgi_hide_header X-Content-Type-Options;
+    fastcgi_hide_header X-Frame-Options;
+    fastcgi_hide_header Referrer-Policy;
+    fastcgi_hide_header Permissions-Policy;
+
+    # Kompresi teks: CSS dan JS terkirim jauh lebih kecil
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/javascript application/javascript application/json application/xml image/svg+xml;
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
-    location ~ \.php$ {
-        include fastcgi_params;
-        fastcgi_pass php:9000;
-        fastcgi_index index.php;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    # Hasil "npm run build": nama filenya berubah setiap build, jadi aman disimpan lama
+    location ^~ /build/ {
+        try_files $uri =404;
+        expires 30d;
+        access_log off;
     }
 
-    # Tolak akses ke semua file tersembunyi (.htaccess, .git, dll.),
-    # kecuali .well-known yang dipakai untuk verifikasi sertifikat.
-    location ~ /\.(?!well-known).* {
+    # File unggahan pengguna: tidak pernah dijalankan sebagai PHP
+    location ^~ /storage/ {
+        try_files $uri =404;
+        access_log off;
+
+        # Berkas yang bisa berisi skrip diunduh, bukan dibuka di browser
+        location ~* \.(html?|xhtml|xml|svg|php[0-9]?|phtml)$ {
+            try_files $uri =404;
+            types { }
+            default_type application/octet-stream;
+            add_header Content-Disposition "attachment" always;
+            add_header X-Content-Type-Options "nosniff" always;
+        }
+    }
+
+    # Hanya index.php yang boleh berjalan
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_pass php:9000;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_read_timeout 120s;
+    }
+
+    # File .php lain ditolak. Kalau ada yang berhasil mengunggah skrip, skripnya tidak jalan.
+    location ~ \.php(/|$) {
+        return 404;
+    }
+
+    # File tersembunyi (.env, .git, .htaccess) ditolak, kecuali .well-known
+    location ~ /\.(?!well-known) {
         deny all;
     }
 }
