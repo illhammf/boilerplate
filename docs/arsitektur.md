@@ -6,10 +6,13 @@ Halaman ini menjelaskan bagaimana bagian-bagiannya bekerja sama, dan mengapa dib
 
 ```mermaid
 flowchart LR
-  B["Browser"] -->|"HTTPS"| N["Nginx"]
-  N -->|"FastCGI"| P["PHP-FPM 8.3<br>Laravel dan Filament"]
-  P -->|"db:3306"| D[("MariaDB 10.11")]
-  T["Navicat"] -->|"13306"| D
+  B["Browser"] -->|"HTTPS"| N["nginx"]
+  N -->|"FastCGI"| P["php<br>Laravel dan Filament"]
+  P -->|"db:3306"| D[("db<br>MariaDB 10.11")]
+  P -->|"email"| M["mailpit<br>localhost:8025"]
+  Q["queue"] --> D
+  S["scheduler"] --> D
+  T["Navicat"] -->|"127.0.0.1:13306"| D
 ```
 
 1. Browser membuka `https://nama-proyek.test`. File hosts mengarahkan domain itu ke `127.0.0.1`.
@@ -18,7 +21,7 @@ flowchart LR
 4. Permintaan lain diteruskan ke PHP-FPM, yang menjalankan Laravel.
 5. Laravel membaca atau menyimpan data di MariaDB, lalu mengirim halaman kembali.
 
-Bayangkan sebuah restoran. Nginx adalah pelayan yang menerima pesanan, PHP adalah dapur, dan MariaDB adalah gudang bahan. Tamu tidak pernah masuk ke dapur, dan hanya dapur yang mengambil isi gudang.
+Bayangkan sebuah restoran. Nginx adalah pelayan yang menerima pesanan, PHP adalah dapur, dan MariaDB adalah gudang bahan. Tamu tidak pernah masuk ke dapur, dan hanya dapur yang mengambil isi gudang. `queue` dan `scheduler` adalah staf belakang: yang satu mengerjakan tugas yang boleh ditunda, yang lain mengerjakan tugas sesuai jam.
 
 ## Saat kontainer PHP menyala
 
@@ -26,53 +29,63 @@ Bayangkan sebuah restoran. Nginx adalah pelayan yang menerima pesanan, PHP adala
 
 ```mermaid
 flowchart TD
-  A["Buat src/.env kalau belum ada"] --> B["Tunggu database siap"]
-  B --> C["Pasang vendor/ dan isi APP_KEY kalau belum ada"]
-  C --> D["Jalankan migrate"]
-  D --> E["Jalankan project:init, database dikosongkan"]
-  E --> F["Siapkan storage, cron, dan Xdebug"]
-  F --> G["Ready to serve!"]
-  style E stroke:#e95420,stroke-width:5px
+  A["Buat src/.env kalau belum ada"] --> B["Pasang vendor/ dan isi APP_KEY kalau belum ada"]
+  B --> C["Tunggu database siap"]
+  C --> D["Jalankan migration baru"]
+  D --> E{"Database masih kosong?"}
+  E -->|"Ya"| F["Isi izin dan akun admin"]
+  E -->|"Tidak"| G["Data dibiarkan"]
+  F --> H["Ready to serve!"]
+  G --> H
 ```
 
-Kotak bergaris tebal adalah penyebab data hilang setelah proyek dinyalakan ulang. Cara menghindarinya ada di [mempertahankan data](database.md#mempertahankan-data).
+Tidak ada langkah yang menghapus data. Kalau migration gagal, PHP tetap menyala supaya pesan error-nya terlihat di browser.
 
 ## Alasan di balik start.sh
 
 | Keputusan | Masalah yang dicegah |
 |---|---|
-| Composer dijalankan sebelum kontainer PHP menyala | Kalau terpotong di entrypoint, `vendor/` tertinggal setengah jadi dan web menampilkan 502 Bad Gateway |
-| Composer diulang sampai 3 kali | Koneksi atau DNS di WSL sering lambat |
-| Menunggu `/admin/login` merespons dan `APP_KEY` terisi | Kontainer yang menyala belum tentu aplikasinya siap |
+| Semua pemeriksaan dan pertanyaan di awal | Token salah atau port bentrok diketahui dalam hitungan detik, bukan setelah build selesai |
+| Kemajuan dicatat di `.setup-state` | Proses yang terputus bisa dilanjutkan. File ini dihapus setelah semuanya selesai |
+| Composer dijalankan sebelum kontainer PHP menyala | Kalau terpotong, `vendor/` tertinggal setengah jadi dan web menampilkan 502 Bad Gateway |
+| Composer diulang sampai 3 kali, unduhannya disimpan | Koneksi atau DNS di WSL sering lambat |
+| Menunggu `/admin/login` menjawab 200 | Kontainer yang menyala belum tentu aplikasinya siap |
 | Pemeriksaan web langsung ke `127.0.0.1` | Hasilnya tetap benar walaupun file hosts belum diubah |
-| Token diperiksa sebelum membuat repo | Token salah atau tanpa scope `repo` diketahui sejak awal |
 | DNS cadangan lewat `1.1.1.1` | GitHub tetap terjangkau saat DNS WSL macet |
-| Push dicoba lewat dua jalur | Kalau push biasa gagal, token dipakai sementara tanpa disimpan di konfigurasi Git |
+| Token tidak pernah menjadi argumen perintah | Argumen bisa dibaca program lain lewat `ps` |
+| Repo yang sudah ada tidak di-push | Isi repo lama tidak tercampur |
+| Nginx hanya melihat `src/public` dan file unggahan | `src/.env` tidak terjangkau dari browser, bahkan kalau konfigurasinya salah |
+| Port terikat ke `127.0.0.1` | Orang di WiFi yang sama tidak bisa membuka database atau panel |
 | Gagal di satu tahap tidak membatalkan semuanya | Proyek lokal tetap bisa dipakai saat GitHub bermasalah |
 
 ## Isi folder boilerplate
 
 ```text
 ~/boilerplate/
-├── start.sh              Pembuat proyek untuk WSL
-├── start_mac.sh          Pembuat proyek untuk macOS
+├── start.sh              Pembuat proyek
+├── start_mac.sh          Memasang alat di macOS, lalu menjalankan start.sh
+├── lib/                  Isi start.sh, dipecah per urusan
+├── shell/aliases.zsh     Perintah singkat dcu, dca, dcp, dan lainnya
+├── tests/run.sh          Tes untuk start.sh
 ├── delete-repo.sh        Menghapus repo GitHub berdasarkan awalan nama
 ├── docker-cleanup.sh     Membersihkan seluruh isi Docker
 ├── mkdocs.yml, docs/     Situs dokumentasi ini
-├── ptt/                  Alat tambahan, termasuk pemasang cloudflared
+├── ptt/                  Panduan hosting, cloudflared, dan alat pemindai ptt
 └── template/             Bahan dasar setiap proyek
+    ├── docker-compose.yml    Disalin apa adanya
+    ├── env.template          Menjadi .env dan .env.example
     ├── db/my.cnf
     ├── nginx/
     ├── php/
     └── src/              Aplikasi Laravel dan Filament
 ```
 
-`docker-compose.yml` proyek ditulis langsung oleh `start.sh`. File `template/docker-compose.yml` tidak dipakai, jadi mengubahnya tidak berpengaruh ke proyek baru.
+Mau mengubah sesuatu untuk semua proyek berikutnya? Ubah di `template/`, lalu jalankan `./tests/run.sh`.
 
 ## Isi folder proyek
 
 ```text
-/root/perkuliahan/nama-proyek/
+~/perkuliahan/nama-proyek/
 ├── db/
 │   ├── conf.d/           Konfigurasi MariaDB
 │   └── data/             Data MariaDB, tidak di-commit
@@ -81,10 +94,11 @@ Kotak bergaris tebal adalah penyebab data hilang setelah proyek dinyalakan ulang
 │   └── ssl/              Sertifikat, tidak di-commit
 ├── php/                  Dockerfile dan entrypoint
 ├── src/                  Aplikasi Laravel, tempatmu bekerja
-├── .env                  Untuk Docker Compose, tidak di-commit
-├── .env.example          Contoh .env untuk anggota tim
+├── cadangan/             Hasil dcbackup, tidak di-commit
+├── .env                  Password dan port, tidak di-commit
+├── .env.example          Contoh .env tanpa password
 ├── docker-compose.yml
 └── README.md             Dibuat otomatis
 ```
 
-Proyek yang sudah jadi tidak terhubung lagi dengan boilerplate. Perubahan di `template/` hanya berlaku untuk proyek yang dibuat setelahnya.
+Proyek yang sudah jadi tidak terhubung lagi dengan boilerplate. Perubahan di `template/` hanya berlaku untuk proyek yang dibuat setelahnya. Pengecualiannya adalah perintah singkat, yang selalu dimuat dari `shell/aliases.zsh`.

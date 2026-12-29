@@ -37,40 +37,37 @@ hide:
 
 <ul class="bp-paths" markdown="0">
   <li><a href="installation/">Laptop belum disiapkan</a><span>Pasang WSL2, Docker Desktop, mkcert, dan token GitHub. Ada daftar periksa supaya kamu tahu sudah sampai mana.</span></li>
-  <li><a href="membuat-proyek/">Laptop sudah siap</a><span>Jalankan <code>start.sh</code>, pahami setiap pertanyaannya, dan baca status di ringkasan akhir.</span></li>
+  <li><a href="membuat-proyek/">Laptop sudah siap</a><span>Jalankan <code>start.sh</code>, pilih repo private atau public, lalu tunggu sampai selesai.</span></li>
   <li><a href="tutorial-crud/">Proyek sudah jadi, lalu apa?</a><span>Buat fitur Produk dari nol sampai muncul di panel admin.</span></li>
-  <li><a href="commands/">Lupa perintah</a><span>Daftar <code>dcu</code>, <code>dcd</code>, <code>dca</code>, <code>dcm</code>, <code>dcf</code>, <code>dcr</code>, dan <code>dcp</code> beserta contohnya.</span></li>
+  <li><a href="commands/">Lupa perintah</a><span>Semua perintah singkat beserta contohnya, dari menyalakan proyek sampai mencadangkan database.</span></li>
   <li><a href="troubleshooting/">Ada error</a><span>Cari gejalanya, lalu ikuti langkah perbaikannya.</span></li>
 </ul>
 
-!!! danger "Baca ini sebelum mengisi data"
-    Setiap kali kontainer PHP menyala, isi database dikosongkan lalu diisi ulang dari seeder. Data yang kamu ketik lewat panel admin akan hilang setelah `dcd` dan `dcu`. Simpan data contoh di seeder, atau ikuti cara [mempertahankan data](database.md#mempertahankan-data).
+!!! warning "Punya proyek yang dibuat sebelum 29 Desember 2026?"
+    Database proyek itu masih dikosongkan setiap dinyalakan. Ikuti [cara memperbaikinya](https://github.com/illhammf/boilerplate/blob/main/CHANGELOG.md#proyek-yang-sudah-telanjur-dibuat) sebelum menyalakannya lagi. Proyek baru tidak punya masalah ini.
 
 ## Yang terjadi setelah kamu menekan Enter
 
 <ol class="bp-steps" markdown="0">
-  <li><strong>Memeriksa alat</strong><br>Script berhenti lebih awal kalau <code>git</code>, <code>docker</code>, <code>mkcert</code>, <code>code</code>, <code>nc</code>, <code>curl</code>, atau <code>sed</code> belum ada.</li>
-  <li><strong>Membuat folder dan menyalin template</strong><br>Konfigurasi Docker dan aplikasi Laravel disalin ke folder proyekmu.</li>
-  <li><strong>Membuat sertifikat HTTPS</strong><br><code>mkcert</code> menerbitkan sertifikat untuk domain <code>.test</code>.</li>
-  <li><strong>Menulis konfigurasi</strong><br>Nginx, <code>.env</code>, <code>.gitignore</code>, dan <code>docker-compose.yml</code> diisi dengan nama proyekmu.</li>
-  <li><strong>Memasang perintah singkat</strong><br>Alias seperti <code>dcu</code> dan <code>dcp</code> ditulis ke <code>~/.zshrc</code>.</li>
+  <li><strong>Memeriksa laptop</strong><br>Alat, port, dan token GitHub diperiksa lebih dulu. Di sini juga kamu memilih repo private atau public.</li>
+  <li><strong>Membuat file proyek</strong><br>Template disalin, password dibuat acak, dan <code>mkcert</code> menerbitkan sertifikat HTTPS.</li>
   <li><strong>Mendaftarkan domain</strong><br>Domain ditambahkan ke file hosts WSL dan Windows. Di sini muncul jendela izin Windows.</li>
-  <li><strong>Menyalakan aplikasi</strong><br>Image dibangun, Composer dijalankan, kontainer dinyalakan, lalu script menunggu sampai web benar-benar merespons.</li>
-  <li><strong>Membuat repo GitHub</strong><br>Opsional. Token diperiksa dulu sebelum repo dibuat.</li>
-  <li><strong>Commit pertama</strong><br>README proyek ditulis, lalu semuanya di-commit dan di-push.</li>
-  <li><strong>Membuka VS Code</strong><br>Ringkasan status setiap tahap tampil di terminal.</li>
+  <li><strong>Menyalakan aplikasi</strong><br>Image dibangun, dependensi dipasang, lalu script menunggu sampai web benar-benar menjawab.</li>
+  <li><strong>Menyimpan ke GitHub</strong><br>Repo dibuat, README proyek ditulis, lalu semuanya di-commit dan di-push.</li>
+  <li><strong>Selesai</strong><br>VS Code terbuka, dan terminal menampilkan alamat beserta akun admin.</li>
 </ol>
 
-Alasan di balik urutan ini dijelaskan di halaman [Arsitektur](arsitektur.md).
+Prosesnya terputus? Jalankan perintah yang sama, dan tahap yang sudah selesai tidak diulang. Alasan di balik urutan ini dijelaskan di halaman [Arsitektur](arsitektur.md).
 
 ## Isi satu proyek
 
 | Bagian | Yang dipakai |
 |---|---|
 | Framework | Laravel 12 dengan PHP 8.3 (FPM) |
-| Panel admin | Filament 3.3 di `/admin`, lengkap dengan role, izin, dan log aktivitas |
+| Panel admin | Filament 3 di `/admin`, lengkap dengan role, izin, log aktivitas, dan login Google |
 | Database | MariaDB 10.11, diakses dari laptop lewat port `13306` |
 | Web server | Nginx dengan HTTPS dari `mkcert` |
+| Antrean, jadwal, email | Berjalan otomatis. Email percobaan masuk ke `localhost:8025` |
 | Lingkungan | WSL2 Ubuntu, Docker Compose v2, dan VS Code |
 
 ## Statistik repo

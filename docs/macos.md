@@ -1,52 +1,38 @@
 # Pengguna macOS
 
-macOS memakai script terpisah:
-
 ```bash
 cd ~/boilerplate
 ./start_mac.sh nama-proyek
 ```
 
-Script ini memasang sendiri alat yang belum ada: Homebrew, Docker Desktop, Docker Compose, mkcert, Zsh, Oh My Zsh, dan tema Powerlevel10k. Tema di `~/.zshrc` juga ikut diganti, jadi cadangkan file itu kalau kamu sudah mengaturnya.
+Script ini memeriksa Homebrew, Docker Desktop, dan mkcert. Yang belum ada dipasang setelah kamu menyetujuinya. Setelah itu, `start.sh` yang sama dengan versi WSL dijalankan, jadi semua opsi, perintah singkat, dan isi proyeknya juga sama.
 
-!!! danger "Repo dibuat public dan kunci sertifikat ikut ter-commit"
-    `start_mac.sh` selalu membuat repo **public** tanpa bertanya, dan `.gitignore` yang dibuatnya hanya berisi `db/data`. Akibatnya `.env` di root dan `nginx/ssl/` ikut terkirim.
-
-    Setelah proyek jadi, jalankan dari folder proyek:
-
-    ```bash
-    printf '%s\n' '.env' 'nginx/ssl/' >> .gitignore
-    git rm -r --cached .env nginx/ssl
-    git commit -am "jangan simpan env dan sertifikat"
-    git push
-    ```
-
-    Lalu ubah repo menjadi private lewat **Settings → General → Danger Zone**. File yang sudah terkirim tetap ada di riwayat commit.
+!!! warning "Belum dicoba di Mac sungguhan"
+    Script ini sudah lolos uji di bash 3.2, versi bawaan macOS, tetapi belum pernah dijalankan di Mac. Kalau ada yang tidak berfungsi, [buka issue](https://github.com/illhammf/boilerplate/issues) dan sertakan pesan error-nya.
 
 ## Sebelum menjalankan
 
-- Tulis nama proyek dengan huruf kecil dan tanda hubung. Script ini tidak merapikan nama.
-- [Hubungkan SSH ke GitHub](installation.md#8-hubungkan-ssh-ke-github), karena push dilakukan lewat SSH.
-- Nyalakan Docker Desktop sampai statusnya siap.
+- [Isi identitas Git](installation.md#7-isi-identitas-git).
+- [Hubungkan SSH ke GitHub](installation.md#8-hubungkan-ssh-ke-github) dan [simpan token](installation.md#10-simpan-token-github) kalau mau membuat repo.
+- Siapkan password Mac kamu. macOS memintanya saat sertifikat dipasang dan saat domain ditambahkan ke `/etc/hosts`.
 
-## Perbedaan dengan versi WSL
+## Perbedaan dengan WSL
 
-| Bagian | WSL (`start.sh`) | macOS (`start_mac.sh`) |
+| Bagian | WSL | macOS |
 |---|---|---|
-| Folder proyek | `/root/perkuliahan/` | `~/perkuliahan/` |
-| Nama proyek | Dirapikan otomatis | Dipakai apa adanya |
-| Pembuatan repo | Ditanyakan, private secara bawaan | Selalu dibuat, public |
-| Remote | HTTPS | SSH |
-| `.env.example` dan README proyek | Dibuat | Tidak dibuat |
-| Saklar Xdebug | `.env` di root | `src/.env` |
+| Folder proyek | `/root/perkuliahan/` | `/Users/namamu/perkuliahan/` |
+| Pendaftaran domain | Hosts WSL dan Windows | Hanya `/etc/hosts` |
+| Sertifikat HTTPS | Perlu [didaftarkan ke Windows](installation.md#5-percayakan-sertifikat-ke-windows) | Otomatis dipercaya setelah `mkcert -install` |
 
-## Perbedaan perintah
+## Proyek dari versi lama
 
-| Perintah | Di macOS |
-|---|---|
-| `dcm Produk` | Langsung mencoba membuat Filament resource juga, padahal tabelnya belum ada |
-| `dcf` | Tidak tersedia. Pakai `dcv Produk` setelah `dca migrate` |
-| `dcr Produk` | Menghapus tanpa konfirmasi, dan file migration harus dihapus sendiri |
-| `dcp "pesan"` | Tidak melakukan `git pull` lebih dulu |
+`start_mac.sh` sebelum 29 Desember 2026 selalu membuat repo **public** dan ikut mengirim `.env` serta kunci sertifikat. Kalau kamu pernah memakainya, jalankan dari folder proyek itu:
 
-`dcu`, `dcd`, `dca`, dan `dci` bekerja dengan tujuan yang sama. [Database juga dikosongkan](database.md#mempertahankan-data) setiap kontainer PHP menyala.
+```bash
+printf '%s\n' '.env' 'nginx/ssl/' >> .gitignore
+git rm -r --cached .env nginx/ssl
+git commit -am "jangan simpan env dan sertifikat"
+git push
+```
+
+Lalu ubah repo menjadi private lewat **Settings → General → Danger Zone**. File yang sudah terkirim tetap ada di riwayat commit.

@@ -89,7 +89,7 @@ dcf Produk
 
 Filament membaca kolom tabel lalu membuat formulir dan daftarnya. Itulah sebabnya `dca migrate` harus dijalankan lebih dulu.
 
-Buka `https://nama-proyek.test/admin/produks`, masuk sebagai `admin@admin.com`, lalu tambahkan satu produk.
+Buka `https://nama-proyek.test/admin/produks`, masuk sebagai `admin@admin.com` (password-nya ada di `dcinfo`), lalu tambahkan satu produk.
 
 Hasilnya bisa kamu rapikan. Contohnya, tampilkan harga sebagai rupiah:
 
@@ -101,17 +101,17 @@ Tables\Columns\TextColumn::make('harga')
 
 ## 5. Atur hak akses
 
-Sebelum ada policy, **semua pengguna** yang bisa masuk ke panel juga bisa membuka menu Produk. Buat policy dan izinnya dengan Filament Shield:
+Sebelum ada policy, **semua akun** yang bisa masuk ke panel juga bisa membuka menu Produk. Buat policy dan izinnya:
 
 ```bash
-dca shield:generate --all --panel=admin
+dca project:update
 ```
 
-Setelah ini `super_admin` tetap bisa mengakses semuanya, sedangkan role `user` tidak lagi melihat menu Produk sampai izinnya diberikan di menu **Roles**.
+Setelah ini `super_admin` tetap bisa mengakses semuanya, sedangkan role lain tidak melihat menu Produk sampai izinnya diberikan di menu **Peran**.
 
 ## 6. Simpan data contoh di seeder
 
-Data yang diketik lewat panel hilang saat kontainer dinyalakan ulang. Data di seeder selalu dibuat kembali.
+Data yang kamu ketik di panel hanya ada di laptopmu. Dengan seeder, semua anggota tim mendapat data contoh yang sama.
 
 ```php title="src/database/seeders/ProdukSeeder.php"
 <?php

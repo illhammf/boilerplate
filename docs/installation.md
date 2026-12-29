@@ -5,7 +5,7 @@ Halaman ini cukup diikuti **satu kali** per laptop. Setelah selesai, membuat pro
 !!! warning "Sebelum mulai"
     - Jangan memakai jaringan kampus Esa Unggul (WiFi maupun LAN). Pakai koneksi yang stabil.
     - Siapkan kuota yang cukup, karena WSL, Docker, dan image-nya berukuran besar.
-    - Pengguna macOS memakai jalur berbeda. Buka halaman [Pengguna macOS](macos.md).
+    - Pengguna macOS cukup mengikuti langkah 7 sampai 10, lalu membuka halaman [Pengguna macOS](macos.md).
 
 <div class="bp-check" data-key="persiapan" markdown="1">
 
@@ -110,7 +110,7 @@ whoami
 
 ```bash
 apt update && apt upgrade -y
-apt install git curl sed netcat-openbsd mkcert jq -y
+apt install git curl mkcert jq openssl -y
 mkcert -install
 ```
 
@@ -119,11 +119,11 @@ Nyalakan Docker Desktop, lalu buka **Settings → Resources → WSL integration*
 **Periksa:** setiap baris harus menampilkan lokasi atau versi, tanpa pesan `not found`.
 
 ```bash
-which git docker mkcert code nc curl sed
+which git docker mkcert curl
 docker compose version
 ```
 
-Daftar ini sama dengan yang diperiksa `start.sh`. Kalau `code` tidak ditemukan, ikuti [perbaikan perintah code](troubleshooting.md#perintah-code-tidak-ditemukan).
+Daftar ini sama dengan yang diperiksa `start.sh`. Perintah `code` tidak wajib, tetapi tanpa itu VS Code tidak terbuka otomatis. Kalau `which code` tidak menampilkan apa pun, ikuti [perbaikan perintah code](troubleshooting.md#perintah-code-tidak-ditemukan).
 
 ## 5. Percayakan sertifikat ke Windows
 
@@ -148,7 +148,7 @@ Tutup semua jendela browser, lalu buka lagi.
 
 ## 6. Pasang Zsh
 
-Perintah singkat seperti `dcu` ditulis ke `~/.zshrc`, dan `start.sh` membuka Zsh di akhir proses. Karena itu Zsh perlu terpasang.
+Perintah singkat seperti `dcu` berjalan di Zsh, dan `start.sh` membukanya di akhir proses.
 
 ```bash
 apt install zsh -y
@@ -181,8 +181,8 @@ git config --global user.email "emailkamu@gmail.com"
 ## 8. Hubungkan SSH ke GitHub
 
 ```bash
-ssh-keygen -t rsa -b 4096 -C "emailkamu@gmail.com"
-cat ~/.ssh/id_rsa.pub
+ssh-keygen -t ed25519 -C "emailkamu@gmail.com"
+cat ~/.ssh/id_ed25519.pub
 ```
 
 Salin hasilnya, lalu tempel di GitHub lewat **Settings → SSH and GPG keys → New SSH key**.

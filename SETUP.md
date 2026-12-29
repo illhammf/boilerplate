@@ -1,6 +1,6 @@
 # Catatan Setup Boilerplate
 ## ⚠️ Perhatian
-Baca panduan ini dengan cermat sebelum menjalankan boilerplate.
+Baca panduan ini dengan cermat sebelum menjalankan boilerplate. Ini versi ringkas; panduan lengkapnya ada di [README.md](README.md).
 
 ---
 
@@ -33,16 +33,14 @@ Langkah:
 2. Pilih Tokens (classic)
 3. Klik Generate new token
 4. Isi note: initscript
-5. Set expiration: No expiration
+5. Set expiration: sampai akhir semester (kalau kedaluwarsa, `start.sh` meminta yang baru)
 6. Centang permission:
     - repo
-    - user
     - delete_repo jika ingin memakai delete-repo.sh
 
 ### Buat file credential di dalam folder boilerplate:
 ```sh
-touch .github-token
-touch .github-user
+nano .github-token
 ```
 
 ### Isi file .github-token dengan token GitHub.
@@ -50,11 +48,7 @@ Contoh:
 ```sh
 PASTE_YOUR_TOKEN_HERE
 ```
-### Isi file .github-user dengan username GitHub.
-Contoh:
-```sh
-illhammf
-```
+Username tidak perlu diisi, script mengambilnya dari pemilik token.
 
 ---
 
@@ -116,42 +110,26 @@ Contoh:
 
 ## 6. Setup Terakhir di WSL
 
-Reload konfigurasi ZSH:
+Muat ulang ZSH supaya perintah singkat dikenali:
 ```sh
-source /root/.zshrc
+exec zsh
 ```
 
 ---
 
 ## 7. Daftar Alias
-Menjalankan Docker
-```sh
-dcu
-```
-Mematikan Docker
-```sh
-dcd
-```
-Membuat model, migration, seeder, controller, dan Filament resource
-```sh
-dcm Test
-```
-Menjalankan project init
-```sh
-dci
-```
-Menghapus model, migration, seeder, controller, dan Filament resource
-```sh
-dcr Test
-```
-Commit dan push otomatis
-```sh
-dcp "pesan commit"
-```
-Menjalankan perintah artisan
-```sh
-dca make:middleware Testing
-```
+
+| Perintah | Fungsi |
+|---|---|
+| `dcu` / `dcd` | Menyalakan / mematikan proyek, data tetap ada |
+| `dcinfo` | Alamat, akun admin, dan password database |
+| `dcm Test` | Membuat model, migration, seeder, dan controller |
+| `dcf Test` | Membuat halaman admin (setelah `dca migrate`) |
+| `dcr Test` | Menghapus semua file milik model itu |
+| `dca make:middleware Testing` | Menjalankan perintah artisan |
+| `dci` | Mengosongkan database lalu mengisinya lagi (ada konfirmasi) |
+| `dcp "pesan commit"` | Commit dan push otomatis |
+| `dchelp` | Menampilkan semua perintah |
 
 ---
 
@@ -159,10 +137,9 @@ dca make:middleware Testing
 
 Jalankan:
 ```sh
-./start_mac.sh
+./start_mac.sh nama-project
 ```
 
 ---
 
-Update
-Mon Jun 15 08:53:09 WIB 2026
+Update: 29 Desember 2026

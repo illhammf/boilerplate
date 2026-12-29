@@ -6,77 +6,62 @@
 |---|---|
 | Host | `127.0.0.1` |
 | Port | `13306` |
-| User | `root` |
-| Password | `p455w0rd` |
+| User | `laravel` |
+| Password | Lihat dengan `dcinfo` |
 | Database | `nama-proyek` |
 
 Laravel memakai alamat berbeda, yaitu `db:3306`, karena berjalan di dalam jaringan Docker. Port `13306` hanya untuk aplikasi di laptopmu. Jangan menukar keduanya di `src/.env`.
 
-!!! warning "Password lokal"
-    Password ini tertulis di repo publik. Jangan memakainya di server.
+Password dibuat acak untuk setiap proyek, dan database hanya bisa dibuka dari laptopmu sendiri. Butuh akses penuh? Pakai user `root` dengan password dari `DB_ROOT_PASSWORD` di file `.env`.
+
+!!! warning "Mengubah password di .env tidak mengubah database"
+    Password hanya dibaca saat database dibuat pertama kali. Mengubahnya di `.env` sesudah itu membuat keduanya tidak cocok.
 
 ## Mempertahankan data
 
-Setiap kali kontainer PHP mulai menyala, `docker-entrypoint.sh` menjalankan `php artisan project:init`. Perintah itu memanggil `migrate:fresh`, yang menghapus semua tabel, lalu mengisi ulang dari seeder.
+Data tetap ada sampai kamu sendiri yang menghapusnya.
 
 | Kejadian | Isi database |
 |---|---|
 | Mengubah kode di `src/` | Tetap |
-| `dca migrate` | Tetap |
-| `dcd` lalu `dcu` | **Dikosongkan**, lalu diisi seeder |
-| `docker compose restart php` | **Dikosongkan**, lalu diisi seeder |
-| Laptop restart, lalu `dcu` | **Dikosongkan**, lalu diisi seeder |
-| `dci` | **Dikosongkan**, lalu diisi seeder |
+| `dcd` lalu `dcu`, atau laptop restart | Tetap |
+| `dca migrate` | Tetap, tabel baru ditambahkan |
+| `dct` | Tetap, tes memakai database sementara |
+| `dci` | **Dikosongkan** setelah konfirmasi, lalu diisi seeder |
+| Menghapus folder `db/data/` | **Hilang** |
 
-Pilih salah satu cara berikut.
+### Mencadangkan
 
-=== "Simpan di seeder"
+```bash
+dcbackup
+```
 
-    Paling cocok untuk data contoh dan kerja tim, karena semua anggota mendapat data yang sama. Caranya ada di [langkah 6 tutorial CRUD](tutorial-crud.md#6-simpan-data-contoh-di-seeder).
+Lakukan ini sebelum mengubah migration, memakai `dci`, atau memperbarui paket. Untuk mengembalikannya:
 
-=== "Matikan reset otomatis"
+```bash
+ls cadangan/
+dcrestore cadangan/nama-file.sql.gz
+```
 
-    Cocok kalau kamu sudah mengisi data asli. Buka `php/docker-entrypoint.sh` **di folder proyekmu**, lalu ganti baris ini:
+Cadangan disimpan di laptop yang sama. Untuk data penting, salin juga ke tempat lain. Jangan meletakkannya di GitHub kalau berisi data pribadi.
 
-    ```bash
-    php artisan project:init || true
-    ```
+### Data contoh untuk tim
 
-    menjadi:
+Data yang diketik di panel hanya ada di laptopmu. Supaya semua anggota tim mendapat data yang sama, tulis di seeder. Caranya ada di [langkah 6 tutorial CRUD](tutorial-crud.md#6-simpan-data-contoh-di-seeder).
 
-    ```bash
-    php artisan project:update || true
-    ```
+### Proyek yang dibuat sebelum 29 Desember 2026
 
-    `project:update` menjalankan migration baru tanpa menghapus data. Terapkan dengan build ulang:
+Proyek itu masih mengosongkan database setiap kontainer PHP menyala. Ikuti [cara memperbaikinya](https://github.com/illhammf/boilerplate/blob/main/CHANGELOG.md#proyek-yang-sudah-telanjur-dibuat).
 
-    ```bash
-    docker compose up -d --build
-    ```
+## Email percobaan
 
-    Setelah perubahan ini, database yang masih kosong tidak otomatis berisi akun admin. Jalankan `dci` satu kali untuk mengisinya, misalnya di laptop teman yang baru clone.
-
-=== "Cadangkan dulu"
-
-    Simpan salinan sebelum `dcd`:
-
-    ```bash
-    docker compose exec -T db mysqldump -uroot -pp455w0rd nama-proyek > cadangan.sql
-    ```
-
-    Kembalikan setelah `dcu` selesai dan log menampilkan `Ready to serve!`:
-
-    ```bash
-    docker compose exec -T db mysql -uroot -pp455w0rd nama-proyek < cadangan.sql
-    ```
-
-    Jangan ikutkan `cadangan.sql` ke commit kalau berisi data pribadi.
+Semua email dari aplikasi ditampung Mailpit dan bisa dibaca di `http://localhost:8025`. Tidak ada yang terkirim ke alamat sungguhan, jadi aman untuk mencoba fitur lupa password atau notifikasi. Isinya hilang setelah `dcd`.
 
 ## Dua file .env
 
 | File | Dibaca oleh | Isinya |
 |---|---|---|
-| `.env` | Docker Compose | Nama proyek dan saklar Xdebug |
+| `.env` | Docker Compose | Nama proyek, password, port, dan saklar Xdebug |
 | `src/.env` | Laravel | `APP_KEY`, koneksi database, email, dan pengaturan lain |
 
 Keduanya tidak di-commit. `src/.env` dibuat otomatis saat kontainer pertama kali menyala, dan tidak ditimpa sesudahnya.
@@ -91,7 +76,7 @@ Xdebug memungkinkan kamu menghentikan program di satu baris dan memeriksa isi va
     XDEBUG=true
     ```
 
-2. Terapkan dengan `dcu`. Ingat, langkah ini ikut mengosongkan database.
+2. Terapkan dengan `dcu`.
 3. Pasang extension **PHP Debug** di VS Code, lalu buat file berikut:
 
     ```json title=".vscode/launch.json"

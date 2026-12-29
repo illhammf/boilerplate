@@ -3,8 +3,8 @@
 Mulai dari dua perintah ini di folder proyek. Keduanya biasanya sudah menunjukkan bagian yang bermasalah.
 
 ```bash
-docker compose ps
-docker compose logs --tail=50 php
+dcinfo     # kontainer mana yang tidak menyala?
+dcl        # apa kata log PHP?
 ```
 
 | Gejala | Kemungkinan penyebab |
@@ -13,7 +13,10 @@ docker compose logs --tail=50 php
 | [port is already allocated](#port-sudah-dipakai) | Proyek lain masih menyala |
 | [Domain .test tidak bisa dibuka](#domain-test-tidak-bisa-dibuka) | File hosts Windows belum berisi domain |
 | [Browser menganggap situs tidak aman](#browser-menganggap-situs-tidak-aman) | Windows belum mengenal CA dari mkcert |
-| [Data hilang setelah dcu](#data-hilang-setelah-dcu) | `project:init` berjalan saat kontainer menyala |
+| [Panel menampilkan 403](#panel-menampilkan-403) | Akun belum punya izin |
+| [Data hilang setelah dcu](#data-hilang-setelah-dcu) | Proyek dibuat sebelum 29 Desember 2026 |
+| [Perubahan di src/.env tidak berpengaruh](#perubahan-di-srcenv-tidak-berpengaruh) | Konfigurasi sedang di-cache |
+| [Login Google gagal](#login-google-gagal) | Dibuka dari alamat `.test` |
 | [Composer gagal 3 kali](#composer-gagal) | Internet atau DNS WSL lambat |
 | [Token ditolak, status 401](#token-github-ditolak) | Token salah, kedaluwarsa, atau dihapus |
 | [Resolving timed out](#resolving-timed-out) | DNS WSL macet |
@@ -27,11 +30,7 @@ docker compose logs --tail=50 php
 
 ### 502 Bad Gateway
 
-Nginx menyala, tetapi PHP belum menjawab. Lihat log-nya:
-
-```bash
-docker compose logs -f php
-```
+Nginx menyala, tetapi PHP belum menjawab. Lihat log-nya dengan `dcl`.
 
 Kalau prosesnya masih berjalan, tunggu sampai muncul `Ready to serve!`. Kalau log menyebut `autoload.php`, periksa file berikut:
 
@@ -44,15 +43,15 @@ Kalau file itu tidak ada, pasang ulang dependensinya. Folder `vendor/` aman diha
 ```bash
 docker compose stop php
 rm -rf src/vendor
-docker compose run --rm --no-deps -w /var/www/html --entrypoint composer php install
-docker compose up -d
+docker compose run --rm --no-deps --entrypoint composer php install
+dcu
 ```
 
 **Periksa:** `grep APP_KEY src/.env` harus menampilkan nilai yang diawali `base64:`.
 
 ### Port sudah dipakai
 
-Pesan `port is already allocated` berarti port 80, 443, atau 13306 sedang dipakai. Cari kontainernya:
+Pesan `port is already allocated` berarti port 80, 443, 13306, atau 8025 sedang dipakai. Cari kontainernya:
 
 ```bash
 docker ps --format "table {{.Names}}\t{{.Ports}}"
@@ -61,17 +60,37 @@ docker ps --format "table {{.Names}}\t{{.Ports}}"
 Masuk ke folder proyek yang masih menyala, matikan, lalu nyalakan proyekmu:
 
 ```bash
-cd /root/perkuliahan/proyek-lain
-docker compose down
-cd /root/perkuliahan/nama-proyek
+cd ~/perkuliahan/proyek-lain
+dcd
+cd ~/perkuliahan/nama-proyek
 dcu
 ```
 
-Kalau tidak ada kontainer yang memakainya, periksa aplikasi Windows seperti XAMPP, Laragon, atau IIS.
+Kalau tidak ada kontainer yang memakainya, tutup aplikasi Windows seperti XAMPP, Laragon, atau IIS. Bisa juga [ganti nomor port](docker.md#kalau-port-sudah-dipakai-aplikasi-lain) proyekmu.
+
+### Panel menampilkan 403
+
+Panel hanya untuk akun yang punya izin. Masuk sebagai `admin@admin.com`, buka menu **Peran**, lalu beri izin ke role akun itu.
+
+Menu fitur yang baru dibuat tidak muncul? Jalankan `dca project:update`, lalu beri izinnya.
 
 ### Data hilang setelah dcu
 
-Ini perilaku bawaan, bukan kerusakan database. Entrypoint menjalankan `project:init` setiap kontainer PHP menyala. Pilih cara [mempertahankan data](database.md#mempertahankan-data). Data yang sudah terhapus hanya bisa kembali dari cadangan.
+Proyek yang dibuat sebelum 29 Desember 2026 mengosongkan database setiap dinyalakan. Ikuti [cara memperbaikinya](https://github.com/illhammf/boilerplate/blob/main/CHANGELOG.md#proyek-yang-sudah-telanjur-dibuat). Data yang sudah terhapus hanya bisa kembali dari cadangan.
+
+Proyek yang lebih baru tidak menghapus data. Lihat [mempertahankan data](database.md#mempertahankan-data).
+
+### Perubahan di src/.env tidak berpengaruh
+
+Konfigurasinya sedang di-cache, biasanya karena `dca project:cache`. Bersihkan:
+
+```bash
+dca optimize:clear
+```
+
+### Login Google gagal
+
+Buka halaman login dari `https://localhost/admin/login`, bukan dari alamat `.test`. Pesan `redirect_uri_mismatch` berarti alamat di Google Cloud Console belum sama persis dengan `https://localhost/auth/google/callback`.
 
 ### MassAssignmentException
 
@@ -111,11 +130,7 @@ Periksa koneksi dari WSL:
 curl -I https://repo.packagist.org
 ```
 
-Kalau ada jawaban `HTTP`, ulangi pemasangan dari folder proyek:
-
-```bash
-docker compose run --rm --no-deps -w /var/www/html --entrypoint composer php install
-```
+Kalau ada jawaban `HTTP`, ulangi perintah `start.sh` yang sama. Prosesnya dilanjutkan dari tahap ini.
 
 ### Resolving timed out
 
@@ -149,8 +164,9 @@ nano ~/boilerplate/.github-token
 ```bash
 git config --global user.name "Nama Kamu"
 git config --global user.email "emailkamu@gmail.com"
-git commit -m "Initial commit"
 ```
+
+Lalu ulangi perintah `start.sh` yang sama.
 
 ### Push gagal
 
@@ -159,6 +175,7 @@ git commit -m "Initial commit"
 | `Authentication failed` atau diminta password | [Ganti remote ke SSH](github.md#supaya-dcp-tidak-meminta-password) |
 | `Permission denied (publickey)` | Periksa dengan `ssh -T git@github.com`, lalu ulangi [langkah SSH](installation.md#8-hubungkan-ssh-ke-github) |
 | `rejected` atau `fetch first` | Jalankan `git pull --rebase origin main`, lalu push lagi |
+| Repo sudah ada di akunmu | Hapus atau ganti nama repo lama di GitHub, lalu ulangi perintah `start.sh` |
 | `CONFLICT` | [Selesaikan konflik](github.md#menyelesaikan-konflik) |
 
 Jangan memakai `git push --force` di repo tim, karena commit teman bisa terhapus.
@@ -205,4 +222,4 @@ Gunakan `/c/`, bukan `/mnt/c/`, karena `wsl.conf` memakai `root=/`.
 - pesan error lengkap
 - hasil `docker compose ps` dan `docker compose logs --tail=50 php`
 
-Hapus token dan password dari teks sebelum mengirimnya.
+Jangan menyalin hasil `dcinfo`, karena berisi password. Hapus juga token dari teks sebelum mengirimnya.

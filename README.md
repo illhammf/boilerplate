@@ -11,6 +11,8 @@
 
 # Laravel Boilerplate Pemrograman Web 2026
 
+🇮🇩 **Bahasa Indonesia** &nbsp;|&nbsp; 🇬🇧 [Read this in English](README.en.md)
+
 ### Satu perintah → Laravel 12 + Filament + Docker + HTTPS + Repo GitHub. Siap ngoding. ⚡
 
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
@@ -20,6 +22,8 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![WSL](https://img.shields.io/badge/WSL2-Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-Auto_Repo-181717?style=for-the-badge&logo=github)
+
+**[📚 Dokumentasi lengkap](https://illhammf.github.io/boilerplate/)** &nbsp;|&nbsp; **[🆕 Apa yang baru](CHANGELOG.md)**
 
 </div>
 
@@ -50,23 +54,24 @@
 1. [Tentang & Quick Start](#-tentang--quick-start)
 2. [Fitur Unggulan](#-fitur-unggulan)
 3. [Arsitektur & Tech Stack](#-arsitektur--tech-stack)
-4. [Persiapan Awal (Sekali Saja)](#-persiapan-awal-sekali-saja)
+4. [Persiapan Awal (Sekali Saja)](#%EF%B8%8F-persiapan-awal-sekali-saja)
 5. [Cara Pakai `start.sh`](#-cara-pakai-startsh)
 6. [Di Balik Layar: Kenapa Dibuat Begini?](#-di-balik-layar-kenapa-dibuat-begini)
-7. [Struktur Boilerplate & Hasil Proyek](#-struktur-boilerplate--hasil-proyek)
+7. [Struktur Boilerplate & Hasil Proyek](#%EF%B8%8F-struktur-boilerplate--hasil-proyek)
 8. [Shortcut Command](#-shortcut-command)
 9. [Alur Membuat Fitur CRUD](#-alur-membuat-fitur-crud)
-10. [Database & Xdebug](#-database--xdebug)
-11. [Troubleshooting](#-troubleshooting)
-12. [FAQ](#-faq)
-13. [Keamanan](#-keamanan)
-14. [Pengguna macOS](#-pengguna-macos)
+10. [Database, Email & Xdebug](#%EF%B8%8F-database-email--xdebug)
+11. [Login Google](#-login-google)
+12. [Troubleshooting](#-troubleshooting)
+13. [FAQ](#-faq)
+14. [Keamanan](#-keamanan)
+15. [Pengguna macOS](#-pengguna-macos)
 
 ---
 
 ## 💡 Tentang & Quick Start
 
-Boilerplate ini dibuat untuk praktikum Web Development berbasis Laravel. Idenya sederhana: **kamu tidak perlu lagi setup manual**. Satu perintah `./start.sh nama_proyek` akan menyiapkan folder proyek, sertifikat HTTPS, kontainer Docker, dependensi Composer, database, repository GitHub, sampai membuka VS Code. Kalau ada tahap yang gagal, kamu diberi tahu tahap mana dan cara memperbaikinya, bukan sekadar error misterius.
+Boilerplate ini dibuat untuk praktikum Web Development berbasis Laravel. Idenya sederhana: **kamu tidak perlu lagi setup manual**. Satu perintah menyiapkan folder proyek, sertifikat HTTPS, kontainer Docker, dependensi, database, dan repository GitHub, lalu membuka VS Code. Kalau ada tahap yang gagal, kamu diberi tahu tahap mana dan cara melanjutkannya.
 
 ### ⚡ Quick Start (kalau persiapan awal sudah beres)
 
@@ -75,9 +80,11 @@ cd ~/boilerplate
 ./start.sh nama_proyek
 ```
 
-Lalu jawab beberapa pertanyaan yang muncul, buka `https://nama_proyek.test/admin`, dan mulai ngoding. 🤩
+Jawab satu pertanyaan (repo **private** atau **public**), klik **Yes** saat Windows meminta izin, lalu tunggu. Setelah selesai, buka `https://nama-proyek.test`. Halaman depannya memandu langkah berikutnya, dan mencentang sendiri langkah yang sudah kamu kerjakan. 🤩
 
-> Belum pernah setup? Mulai dari [Persiapan Awal](#-persiapan-awal-sekali-saja).
+> Belum pernah setup? Mulai dari [Persiapan Awal](#%EF%B8%8F-persiapan-awal-sekali-saja).
+>
+> Punya proyek yang dibuat **sebelum 29 Desember 2026**? Database proyek itu masih dikosongkan setiap dinyalakan. Baca [cara memperbaikinya](CHANGELOG.md#proyek-yang-sudah-telanjur-dibuat).
 
 ---
 
@@ -85,48 +92,51 @@ Lalu jawab beberapa pertanyaan yang muncul, buka `https://nama_proyek.test/admin
 
 | | Fitur | Penjelasan |
 |---|---|---|
-| 🐳 | **Docker siap pakai** | Nginx, PHP 8.3-FPM, dan MariaDB 10.11 di kontainer terpisah |
-| 🔒 | **HTTPS lokal otomatis** | Sertifikat dibuat `mkcert`, jadi `https://nama_proyek.test` tidak muncul peringatan |
-| 🧰 | **Laravel 12 + Filament 3.3** | Panel admin di `/admin`, sudah termasuk Shield (role & permission) dan Logger (jejak aktivitas) |
-| 📦 | **Composer dengan retry** | Dependensi dipasang sebelum kontainer menyala, diulang sampai 3 kali jika jaringan lambat |
-| ⏳ | **Menunggu sampai benar-benar siap** | Script memantau web dan `APP_KEY` (maks. 300 detik), bukan sekadar menyalakan kontainer lalu pergi |
-| 🛟 | **DNS cadangan (DoH)** | DNS WSL macet? Script beralih ke DNS-over-HTTPS Cloudflare (`1.1.1.1`) untuk GitHub |
-| 🐙 | **Repo GitHub otomatis** | Token diverifikasi, repo dibuat, commit awal, lalu push, semua tanpa buka browser |
-| 📝 | **README proyek otomatis** | Setiap proyek langsung punya `README.md` berisi URL, panduan tim, dan troubleshooting |
-| 🩺 | **Status per tahap** | Ringkasan akhir menampilkan ✅ / ⏳ / ❌ / ✍️ untuk Hosts, Docker, Composer, Web, Repo, dan Push |
-| ⚡ | **Shortcut command** | `dcu` `dcd` `dca` `dci` `dcm` `dcf` `dcr` `dcp` |
-| 🐞 | **Xdebug tinggal toggle** | Ubah `XDEBUG=true` di `.env`, lalu `dcu` |
+| 🚀 | **Satu pertanyaan saja** | Semua pemeriksaan dan pertanyaan ada di awal, jadi prosesnya bisa ditinggal |
+| ⏯️ | **Bisa dilanjutkan** | Internet putus di tengah jalan? Jalankan perintah yang sama, tahap yang sudah selesai tidak diulang |
+| 💾 | **Data tidak hilang** | Database hanya diisi saat masih kosong. Ada juga `dcbackup` dan `dcrestore` |
+| 🧭 | **Halaman depan yang memandu** | Menampilkan langkah berikutnya, perintahnya, dan mana yang sudah selesai |
+| 🐳 | **Docker siap pakai** | Nginx, PHP 8.3-FPM, MariaDB 10.11, antrean, penjadwal, dan kotak email |
+| 🔒 | **HTTPS lokal otomatis** | Sertifikat dibuat `mkcert`, jadi `https://nama-proyek.test` tidak memunculkan peringatan |
+| 🧰 | **Laravel 12 + Filament 3** | Panel admin di `/admin`, lengkap dengan role, izin, dan jejak aktivitas |
+| 🔑 | **Login Google** | Sudah terpasang, aktif setelah dua kunci diisi |
+| 📬 | **Mailpit** | Semua email percobaan masuk ke `localhost:8025`, tidak pernah terkirim ke orang sungguhan |
+| 🛡️ | **Aman sejak awal** | Password acak di setiap proyek, port hanya untuk laptopmu, header keamanan, `dcaudit` |
+| 🐙 | **Repo GitHub otomatis** | Token diperiksa di awal, repo dibuat, commit pertama, lalu push |
+| ✅ | **Tes otomatis** | `dct` menjalankan 26 tes bawaan tanpa menyentuh datamu |
 
 ---
 
 ## 🧱 Arsitektur & Tech Stack
 
 ```text
- Browser (Windows)
-      │  https://nama_proyek.test
-      ▼
- ┌───────────────────────── Docker Compose ─────────────────────────┐
- │                                                                  │
- │   ┌─────────┐  fastcgi   ┌───────────┐   SQL    ┌─────────────┐  │
- │   │  Nginx  │ ─────────▶ │  PHP-FPM  │ ───────▶ │   MariaDB   │  │
- │   │ 80/443  │            │   8.3     │          │ 10.11 :13306│  │
- │   └─────────┘            └─────┬─────┘          └─────────────┘  │
- │                                │                                 │
- │                  volume: ./src (kode Laravel)                    │
- └──────────────────────────────────────────────────────────────────┘
+ Browser (Windows)                                        Navicat / DBeaver
+      │  https://nama-proyek.test                                │ 127.0.0.1:13306
+      ▼                                                          ▼
+ ┌──────────────────────────── Docker Compose ─────────────────────────────┐
+ │  ┌─────────┐  fastcgi   ┌───────────┐       SQL        ┌─────────────┐  │
+ │  │  nginx  │ ─────────▶ │    php    │ ───────────────▶ │     db      │  │
+ │  │ 80, 443 │            │  Laravel  │                  │  MariaDB    │  │
+ │  └─────────┘            └─────┬─────┘                  └──────▲──────┘  │
+ │                               │ email                         │         │
+ │  ┌─────────┐            ┌─────▼─────┐      ┌───────────┐      │         │
+ │  │  queue  │            │  mailpit  │      │ scheduler │      │         │
+ │  │ antrean │            │   8025    │      │  jadwal   │      │         │
+ │  └────┬────┘            └───────────┘      └─────┬─────┘      │         │
+ │       └──────────────────────────────────────────┴────────────┘         │
+ └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 | Komponen | Detail |
 |---|---|
-| Framework | Laravel 12 |
-| Bahasa | PHP 8.3 (FPM) |
-| Panel Admin | Filament 3.3 (`fila-starter`: Shield + Logger) |
-| Database | MariaDB 10.11, port host `13306` |
-| Web Server | Nginx + HTTPS (`mkcert`), upload besar hingga 20 MB |
-| Container | Docker & Docker Compose v2 |
-| Lingkungan | WSL2 (Ubuntu) + Visual Studio Code |
-| Version Control | Git & GitHub |
-| Locale bawaan | `APP_LOCALE=id` |
+| Framework | Laravel 12, PHP 8.3 (FPM) |
+| Panel admin | Filament 3 dengan Shield (role dan izin) dan Logger (jejak aktivitas) |
+| Database | MariaDB 10.11, dari laptop lewat port `13306` |
+| Web server | Nginx + HTTPS (`mkcert`), unggahan sampai 20 MB |
+| Antrean dan jadwal | Kontainer `queue` dan `scheduler`, menyala otomatis |
+| Email percobaan | Mailpit di `http://localhost:8025` |
+| Lingkungan | WSL2 (Ubuntu), Docker Compose v2, Visual Studio Code |
+| Bahasa bawaan | `APP_LOCALE=id`, zona waktu `Asia/Jakarta` |
 
 ---
 
@@ -140,7 +150,7 @@ Lalu jawab beberapa pertanyaan yang muncul, buka `https://nama_proyek.test/admin
 - 📶 Pastikan jaringan stabil dan tidak lag
 - 💾 Siapkan kuota yang banyak karena akan download banyak hal
 - 🛠️ Pastikan sudah memasang **Visual Studio Code**, **Docker Desktop**, dan **Navicat v17** dari Djambred
-- ⚠️ **Satu proyek saja yang boleh aktif** karena port 80/443 dipakai bergantian. Matikan proyek lain dengan `dcd` sebelum menyalakan yang baru.
+- ⚠️ **Satu proyek saja yang boleh aktif** karena port 80/443 dipakai bergantian. Kalau proyek lain masih menyala, `start.sh` memberi tahu namanya dan menawarkan untuk mematikannya.
 
 ### 🌐 Tools Perkuliahan
 
@@ -152,6 +162,8 @@ Lalu jawab beberapa pertanyaan yang muncul, buka `https://nama_proyek.test/admin
 6. VPS (sewa 3 bulan)
 7. Domain (sewa 1 tahun)
 8. Cloudflared (https://www.cloudflare.com)
+
+Nomor 6 sampai 8 baru dipakai saat website mau dibuka ke internet. Panduannya ada di [ptt/Readme.md](ptt/Readme.md).
 
 ---
 
@@ -229,17 +241,38 @@ Buka WSL lagi, lalu jalankan:
 
 ```bash
 apt update && apt upgrade -y
-apt install git curl sed netcat-openbsd mkcert -y
-apt install python3 python3-pip default-jdk plantuml jq -y
+apt install git curl mkcert jq openssl -y
+apt install python3 python3-pip default-jdk plantuml -y   # opsional, untuk tugas kuliah lain
 mkcert -install
 ```
 
-> `start.sh` memeriksa dulu: `git docker mkcert code nc curl sed` dan `docker compose` (v2). Kalau ada yang kurang, script berhenti dan memberi tahu apa yang hilang.
+> `start.sh` memeriksa dulu: `git`, `docker`, `mkcert`, `curl`, dan `docker compose` (v2). Kalau ada yang kurang, script berhenti sebelum membuat apa pun dan memberi tahu apa yang hilang.
 
-### 5️⃣ Setup ZSH (Opsional, biar ganteng 😎)
+Supaya browser di **Windows** ikut percaya pada sertifikatnya, daftarkan sekali saja:
+
+```bash
+cp "$(mkcert -CAROOT)/rootCA.pem" /c/Users/Public/rootCA.crt
+```
+
+Lalu dari **PowerShell (Run as Administrator)**:
+
+```powershell
+certutil -addstore -f ROOT C:\Users\Public\rootCA.crt
+```
+
+Tutup semua jendela browser, lalu buka lagi. Yang disalin hanya `rootCA.pem`. **Jangan pernah** menyalin `rootCA-key.pem`.
+
+### 5️⃣ Setup ZSH
+
+Perintah singkat seperti `dcu` berjalan di Zsh, jadi pasang dulu:
 
 ```bash
 apt install zsh -y
+```
+
+Sisanya opsional, biar ganteng 😎
+
+```bash
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 git clone https://github.com/zsh-users/zsh-autosuggestions $ZSH_CUSTOM/plugins/zsh-autosuggestions
 git clone https://github.com/zsh-users/zsh-syntax-highlighting $ZSH_CUSTOM/plugins/zsh-syntax-highlighting
@@ -268,10 +301,8 @@ git config --global user.email "emailkamu@gmail.com"
 ### 7️⃣ Setup GitHub SSH
 
 ```bash
-ssh-keygen -t rsa -b 4096 -C "emailkamu@gmail.com"
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_rsa
-cat ~/.ssh/id_rsa.pub
+ssh-keygen -t ed25519 -C "emailkamu@gmail.com"
+cat ~/.ssh/id_ed25519.pub
 ```
 
 Login GitHub → **Settings → SSH and GPG Keys → New SSH Key** → tempel hasilnya. Lalu tes:
@@ -295,18 +326,17 @@ cd boilerplate
 Buka https://github.com/settings/tokens → **Generate new token (classic)**:
 
 - Nama: `INITSCRIPT`
-- Expiration: **No expiration**
-- Scope: `repo` (**wajib**), `user`, dan `delete_repo` (opsional)
+- Expiration: pilih **90 hari** atau sampai akhir semester. Kalau kedaluwarsa, `start.sh` meminta yang baru
+- Scope: `repo` (**wajib**), dan `delete_repo` hanya kalau mau memakai `delete-repo.sh`
 
 Simpan ke file di dalam folder `~/boilerplate`:
 
 ```sh
 nano .github-token     # isi: token kamu
-nano .github-user      # isi: username GitHub kamu
 ```
 
-> 💡 Cukup sekali. Script membaca file ini otomatis, memverifikasinya ke GitHub, dan mengisi `.github-user` sendiri dari pemilik token. File token juga diatur ke mode `600` (hanya bisa dibaca pemilik).
-> 🚨 **Jangan upload kedua file ini ke GitHub!**
+> 💡 Cukup sekali. Username diambil sendiri dari pemilik token, dan filenya diatur supaya hanya bisa dibaca olehmu.
+> 🚨 **Token setara dengan password.** File ini sudah ada di `.gitignore`, jangan dikirim ke siapa pun.
 
 ---
 
@@ -319,109 +349,103 @@ cd ~/boilerplate
 
 ### Aturan nama proyek
 
-Nama otomatis dirapikan: huruf kecil, spasi dan `_` menjadi `-`, karakter selain huruf, angka, dan `-` dibuang.
+Nama otomatis dirapikan: huruf kecil, spasi dan `_` menjadi `-`, karakter lain dibuang.
 
 | Kamu ketik | Menjadi | Domain |
 |---|---|---|
 | `Desa_Bojong` | `desa-bojong` | `https://desa-bojong.test` |
 | `Toko Online 2` | `toko-online-2` | `https://toko-online-2.test` |
 
-Folder tujuan: `/root/perkuliahan/<nama>`. Kalau folder itu sudah ada, script berhenti supaya tidak menimpa proyek lama.
+Folder tujuannya `~/perkuliahan/<nama>`. Proyek yang sudah jadi tidak pernah ditimpa.
 
-### 🗺️ Alur Lengkap
+### 💬 Yang akan muncul
+
+| Muncul | Yang perlu dilakukan |
+|---|---|
+| `Repo GitHub mau dibuat seperti apa?` | `1` private (bawaan, cukup Enter), `2` public, atau `3` simpan di laptop saja |
+| **Jendela izin Windows** | Klik **Yes**. Ini izin menambahkan domain ke `C:\Windows\System32\drivers\etc\hosts`. Kadang muncul di belakang jendela lain |
+
+Hanya itu. Token GitHub ditanyakan kalau belum tersimpan atau sudah kedaluwarsa. Kalau proyek lain masih menyala, kamu ditanya dulu sebelum proyek itu dimatikan.
+
+### ⚙️ Opsi
+
+| Opsi | Fungsi |
+|---|---|
+| `--private` / `--public` | Langsung buat repo tanpa bertanya |
+| `--tanpa-github` | Simpan di laptop saja |
+| `-y`, `--yes` | Jangan bertanya apa pun (repo private) |
+| `--tanpa-docker` | Buat file proyeknya saja |
+| `--tanpa-hosts` | Jangan ubah file hosts |
+| `--tanpa-editor` | Jangan buka VS Code di akhir |
+| `--help` | Tampilkan bantuan |
+
+Contoh sekali jalan: `./start.sh toko_online --public`
+
+### 🗺️ Enam tahap
 
 ```text
 ./start.sh nama_proyek
    │
-   ├─ 1. 🔍 Cek dependensi (git, docker, mkcert, code, nc, curl, sed, docker compose)
-   ├─ 2. 📁 Buat folder + salin template (db, nginx, php, src Laravel)
-   ├─ 3. 🔐 Buat sertifikat HTTPS dengan mkcert
-   ├─ 4. 📄 Render konfigurasi: nginx, .env, .env.example, .gitignore, docker-compose.yml
-   ├─ 5. ⚙️  Perbarui alias di ~/.zshrc (blok lama diganti, cadangan: ~/.zshrc.bak)
-   ├─ 6. 🌐 Daftarkan domain ke hosts WSL dan Windows   ← pop-up UAC muncul di sini
-   ├─ 7. 🐳 Build image → composer install → nyalakan kontainer → tunggu sampai siap
-   ├─ 8. 🐙 (opsional) Verifikasi token → buat repo GitHub
-   ├─ 9. 📝 Buat README.md proyek → commit awal → push
-   └─ 10. 🧠 Buka VS Code → tampilkan ringkasan → muat ulang Zsh
+   ├─ 1. 🔍 Memeriksa laptop     alat, port, pilihan repo, token GitHub  ← semua pertanyaan di sini
+   ├─ 2. 📁 Membuat file proyek  template, password acak, sertifikat HTTPS, perintah singkat
+   ├─ 3. 🌐 Mendaftarkan domain  hosts WSL dan Windows                   ← jendela izin Windows
+   ├─ 4. 🐳 Menyalakan aplikasi  build → composer → kontainer → tunggu web menjawab
+   ├─ 5. 🐙 Menyimpan ke GitHub  buat repo → README → commit → push
+   └─ 6. 🏁 Selesai              buka VS Code, tampilkan alamat dan akun admin
 ```
 
-### 💬 Pertanyaan yang Akan Muncul
+> ⏳ Proyek pertama butuh **5 sampai 20 menit** karena image harus dibangun. Proyek berikutnya sekitar **2 sampai 3 menit**.
 
-| Urutan | Muncul | Yang perlu dilakukan |
-|---|---|---|
-| 1 | **Pop-up UAC Windows** (tahap hosts) | Klik **Yes**. Ini izin mengedit `C:\Windows\System32\drivers\etc\hosts`. Perhatikan desktop-mu, pop-up kadang muncul di belakang jendela lain |
-| 2 | `Mulai proyek dengan Docker Compose sekarang? (y/n)` | `y` untuk langsung build dan jalan. `n` kalau hanya mau menyiapkan file |
-| 3 | `Mau buat repositori GitHub untuk proyek ini? (y/n)` | `y` untuk buat repo otomatis |
-| 4 | `Jadikan repositori private? (Y/n)` | Enter = private. `n` = public |
-| 5 | Input token (hanya jika tersimpan tidak ada/ditolak) | Tempel token baru (input disembunyikan, maksimal 3 kali coba) |
+### ⏯️ Berhenti di tengah jalan?
 
-> ⏳ Build pertama biasanya **5–20 menit**. Itu normal, tunggu saja.
-> ⚠️ Selama tahap "Menunggu aplikasi siap", **jangan jalankan** `docker compose restart php`.
+Internet putus, laptop mati, atau `Ctrl+C`? Jalankan perintah yang sama. Tahap yang sudah selesai tidak diulang, dan password-nya tetap.
 
-### ✅ Kalau Berhasil
+### ✅ Setelah selesai
 
-Kamu akan melihat kontainer berjalan:
-
-```text
-[+] up 3/3
- ✔ Container nama_proyek_db    Healthy
- ✔ Container nama_proyek_php   Started
- ✔ Container nama_proyek_nginx Started
-```
-
-Lalu ringkasan akhir berisi alamat aplikasi, kredensial database, status tiap tahap, dan langkah selanjutnya.
-
-| Alamat | Fungsi |
+| Alamat | Isi |
 |---|---|
-| `https://nama_proyek.test` | Website |
-| `https://nama_proyek.test/admin` | Panel Filament |
+| `https://nama-proyek.test` | Website. Halaman depannya memandu langkah berikutnya |
+| `https://nama-proyek.test/admin` | Panel admin |
+| `http://localhost:8025` | Email yang dikirim aplikasi |
 
-### 🩺 Arti Status di Ringkasan Akhir
+Email admin `admin@admin.com`, dan password-nya **acak di setiap proyek**. Tampil di ringkasan akhir, dan bisa dilihat lagi dengan `dcinfo`.
+
+### 🩺 Arti status
 
 | Badge | Arti | Tindakan |
 |---|---|---|
 | ✅ Berhasil | Tahap selesai | Tidak ada |
-| ⏳ Masih berproses | Kontainer jalan tapi aplikasi belum merespons (mungkin masih migrate) | `docker compose logs -f php`, tunggu `Ready to serve!` |
-| ❌ Gagal | Tahap gagal, proyek lokal tetap jadi | Lihat pesan di terminal, lalu [Troubleshooting](#-troubleshooting) |
-| ✍️ Perlu manual | Hosts Windows tidak bisa diubah otomatis (UAC ditolak atau PowerShell tidak terdeteksi) | Tambahkan `127.0.0.1 nama_proyek.test` ke hosts Windows |
-| ➖ Dilewati | Kamu memilih `n` pada tahap itu | Tidak ada |
+| ⏳ Masih berproses | Kontainer menyala, web belum menjawab | Lihat log dengan `dcl` |
+| ❌ Gagal | Tahap gagal, file proyek tetap ada | Baca pesannya, lalu ulangi perintah yang sama |
+| ✍️ Perlu manual | Hosts Windows belum berubah | Tambahkan `127.0.0.1 nama-proyek.test` ke hosts Windows |
+| ➖ Dilewati | Sesuai pilihanmu | Tidak ada |
 
-### 🔄 Pindah Proyek
-
-```sh
-dcd    # matikan proyek yang aktif
-cd /root/perkuliahan/proyek_lain
-dcu    # nyalakan proyek tujuan
-```
-
-### 💻 Buka di VS Code
+### 🔄 Membuka dan berpindah proyek
 
 ```sh
-cd /root/perkuliahan/nama_proyek
-code .
+cd ~/perkuliahan/nama-proyek && dcd    # matikan yang aktif
+cd ~/perkuliahan/proyek-lain && dcu    # nyalakan yang lain
+code .                                 # buka di VS Code (pasang extension WSL)
 ```
-
-Pastikan extension **WSL** sudah terpasang di VS Code.
 
 ---
 
 # 🧠 Di Balik Layar: Kenapa Dibuat Begini?
 
-Beberapa keputusan di `start.sh` lahir dari error yang benar-benar terjadi saat dipakai. Ini alasannya:
+Beberapa keputusan lahir dari error yang benar-benar terjadi saat dipakai.
 
 | Keputusan | Masalah yang dipecahkan |
 |---|---|
-| **`composer install` dijalankan `start.sh` sebelum kontainer PHP menyala** | Dulu composer berjalan di entrypoint. Kalau terpotong (misalnya karena `docker compose restart php`), folder `vendor/` tertinggal setengah jadi tanpa `autoload.php`, lalu `artisan` error, `APP_KEY` kosong, dan muncul **502 Bad Gateway**. Sekarang kontainer baru menyala setelah `vendor/` lengkap, dan progresnya terlihat di terminal |
-| **Composer di-retry 3 kali** | DNS atau internet WSL sering lambat. Sisa `vendor/` dibuang tiap percobaan agar tidak ada file separuh jadi |
-| **`wait_until_ready` memantau `/admin/login` + `APP_KEY`** | "Kontainer jalan" belum berarti aplikasi siap. Script menunggu respons HTTP 200/301/302 *dan* `APP_KEY` terisi. Kalau kontainer PHP mati di tengah jalan, 30 baris log terakhir langsung ditampilkan |
-| **Cek memakai `--resolve` ke `127.0.0.1`** | Pengecekan tidak bergantung pada file hosts, jadi hasilnya jujur walau hosts Windows belum diubah |
-| **Token GitHub diverifikasi dulu (`GET /user`)** | Token salah, kedaluwarsa, atau tanpa scope `repo` ketahuan di awal, bukan setelah semua selesai |
-| **File token tidak dihapus saat 401** | Kamu bisa memperbaikinya dengan `nano`, atau memasukkan token baru di run yang sama (maksimal 3 kali) |
-| **Username diambil dari pemilik token** | Tidak mungkin salah ketik. Kalau beda dengan `.github-user`, script memakai yang benar dan memberi peringatan |
-| **DNS cadangan DoH (`1.1.1.1`)** | Saat DNS WSL macet (`Resolving timed out`), IP `api.github.com` dan `github.com` diambil lewat HTTPS ke Cloudflare lalu dipakai langsung |
-| **Push dengan 2 jalur** | Jalur 1: `git push` biasa. Jalur 2: memakai token lewat header sementara, tidak tersimpan di `.git/config` maupun URL remote |
-| **Gagal di satu tahap ≠ batal semua** | GitHub atau push gagal? Proyek lokal tetap jadi dan status akhirnya jelas |
-| **`.env` root tidak di-commit** | Isinya nilai lokal. Yang di-commit adalah `.env.example`, jadi anggota tim cukup `cp .env.example .env` |
+| **Semua pemeriksaan dan pertanyaan di awal** | Token salah atau port bentrok ketahuan dalam hitungan detik, bukan setelah menunggu build 10 menit |
+| **Database hanya diisi saat kosong** | Dulu isinya dikosongkan setiap `dcu`. Sekarang data tetap ada sampai kamu sendiri menjalankan `dci` |
+| **`composer install` sebelum kontainer PHP menyala** | Dulu kalau terpotong, `vendor/` tertinggal setengah jadi dan muncul **502 Bad Gateway** |
+| **Composer diulang 3 kali, unduhannya disimpan** | Internet WSL sering lambat. Proyek berikutnya tidak perlu mengunduh ulang |
+| **Menunggu `/admin/login` benar-benar menjawab** | Kontainer yang menyala belum tentu aplikasinya siap |
+| **DNS cadangan lewat `1.1.1.1`** | GitHub tetap terjangkau saat DNS WSL macet |
+| **Token tidak pernah jadi argumen perintah** | Argumen bisa dibaca program lain lewat `ps`. Token juga tidak ditulis ke `.git/config` |
+| **Repo yang sudah ada tidak ditimpa** | Kalau nama repo sudah dipakai, script berhenti di tahap itu. Isi repo lama aman |
+| **Nginx hanya melihat folder `public`** | `src/.env` dan kode tidak terjangkau dari browser, bahkan kalau konfigurasinya salah |
+| **Tes mengabaikan konfigurasi yang di-cache** | Tanpa ini, menjalankan tes setelah `project:cache` akan mengosongkan database asli |
 | **Repo bernama `<proyek>-<tahun>`** | Contoh: `desa-bojong-2026`, supaya proyek tiap tahun tidak bentrok |
 
 ---
@@ -432,91 +456,92 @@ Beberapa keputusan di `start.sh` lahir dari error yang benar-benar terjadi saat 
 
 ```text
 ~/boilerplate/
-├── start.sh                 # generator utama (Linux/WSL)
-├── start_mac.sh             # versi macOS
-├── .github-token            # token GitHub   ← JANGAN di-commit
-├── .github-user             # username GitHub ← JANGAN di-commit
+├── start.sh                 # pembuat proyek
+├── start_mac.sh             # untuk macOS: pasang alat, lalu jalankan start.sh
+├── lib/                     # isi start.sh, dipecah per urusan
+├── shell/aliases.zsh        # perintah singkat dcu, dca, dcp, ...
+├── tests/run.sh             # tes untuk start.sh
+├── delete-repo.sh           # hapus repo GitHub berdasarkan awalan nama
+├── docker-cleanup.sh        # ⚠️ hapus SEMUA isi Docker di laptop
+├── docs/                    # sumber situs dokumentasi
+├── ptt/                     # panduan hosting: Cloudflare, NPM, DNS Checker
+├── .github-token            # token GitHub ← JANGAN di-commit
 └── template/                # bahan dasar tiap proyek
-    ├── db/                  # my.cnf
-    ├── nginx/               # Dockerfile, default.conf.template
-    ├── php/                 # Dockerfile, www.conf, local.ini, docker-entrypoint.sh.template
-    └── src/                 # template Laravel 12 + Filament
+    ├── docker-compose.yml   # disalin apa adanya
+    ├── env.template         # menjadi .env proyek
+    ├── db/  nginx/  php/    # konfigurasi server
+    └── src/                 # Laravel + Filament
 ```
+
+Perintah singkat dimuat langsung dari `shell/aliases.zsh`. Setelah `git pull`, perintahnya ikut terbaru.
 
 ### Hasil proyek yang dibuat
 
 ```text
-/root/perkuliahan/nama_proyek/
-├── db/
-│   ├── conf.d/              # konfigurasi MariaDB
-│   └── data/                # data database (otomatis, tidak di-commit)
-├── nginx/
-│   ├── default.conf         # hasil render domain proyek
-│   └── ssl/                 # sertifikat mkcert (tidak di-commit)
-├── php/                     # Dockerfile, entrypoint, konfigurasi PHP
-├── src/                     # aplikasi Laravel + Filament
-├── .env                     # untuk Docker Compose (tidak di-commit)
-├── .env.example             # contoh .env (di-commit)
-├── .gitignore
+~/perkuliahan/nama-proyek/
+├── src/                     # aplikasi Laravel, tempatmu bekerja
+├── php/  nginx/  db/        # konfigurasi server
+│   ├── nginx/ssl/           # sertifikat (tidak di-commit)
+│   └── db/data/             # isi database (tidak di-commit)
+├── cadangan/                # hasil dcbackup (tidak di-commit)
+├── .env                     # password dan port (tidak di-commit)
+├── .env.example             # contoh .env tanpa password (di-commit)
 ├── docker-compose.yml
-└── README.md                # dibuat otomatis
+└── README.md                # dibuat otomatis, termasuk panduan untuk teman satu tim
 ```
 
-> `src/.env` (milik Laravel) dibuat otomatis oleh entrypoint saat kontainer pertama menyala, lengkap dengan `APP_KEY` dan migrate.
+> `src/.env` milik Laravel dibuat otomatis saat pertama kali menyala, dan sesudahnya tidak pernah ditimpa.
 
 ---
 
 # ⚡ Shortcut Command
 
-Alias dipasang otomatis ke `~/.zshrc` setiap kali `start.sh` dijalankan. Untuk mengaktifkannya di terminal yang sedang terbuka:
+Terpasang otomatis di Zsh. Belum dikenali? Jalankan `exec zsh`. Semua perintah dijalankan dari dalam folder proyek.
 
-```sh
-source /root/.zshrc
-```
+| Perintah | Fungsi |
+|---|---|
+| `dcu` / `dcd` | Nyalakan / matikan proyek. Data tetap ada |
+| `dcinfo` | Alamat, akun admin, password database, dan status kontainer |
+| `dcl` | Ikuti log PHP. Service lain: `dcl nginx`, `dcl queue` |
+| `dca <perintah>` | `php artisan` di dalam kontainer, contoh: `dca migrate` |
+| `dcm <Model>` | Buat model, migration, seeder, dan controller |
+| `dcf <Model>` | Buat halaman admin dari kolom tabel (setelah `dca migrate`) |
+| `dcr <Model>` | Hapus semua file milik satu model. Daftarnya ditampilkan dulu |
+| `dct` | Jalankan tes, tanpa menyentuh datamu |
+| `dcbackup` | Simpan database ke `cadangan/` |
+| `dcrestore <file>` | Kembalikan database dari cadangan |
+| `dcaudit` | Cari paket yang punya celah keamanan |
+| `dci` | ⚠️ **Kosongkan** database lalu isi ulang dari seeder (ada konfirmasi) |
+| `dcp "pesan"` | Commit, pull, lalu push. Menolak file rahasia |
+| `dchelp` | Tampilkan daftar ini di terminal |
 
-| Perintah | Fungsi | Contoh |
-|---|---|---|
-| `dcu` | Nyalakan kontainer (`docker compose up -d`) | `dcu` |
-| `dcd` | Matikan kontainer **proyek ini** | `dcd` |
-| `dca <perintah>` | Menjalankan `php artisan` di kontainer PHP | `dca migrate` |
-| `dci` | Menjalankan `php artisan project:init` | `dci` |
-| `dcm <Model>` | Buat **model + migration + seeder + controller** | `dcm Produk` |
-| `dcf <Model>` | Buat **Filament resource** dari kolom tabel (jalankan setelah `dca migrate`) | `dcf Produk` |
-| `dcr <Model>` | ⚠️ **Hapus** semua file milik Model (ada konfirmasi y/n) | `dcr Produk` |
-| `dcp "pesan"` | `git add` → `commit` → `pull --rebase` → `push` | `dcp "tambah fitur produk"` |
-
-<details>
-<summary>🔎 <b>Penjelasan tiap perintah</b></summary>
-
-- **`dcu`** harus dijalankan dari folder proyek (ia membaca `docker-compose.yml` di folder itu).
-- **`dca`, `dci`, `dcm`, `dcf`, `dcd`** mencari kontainer PHP proyek dari `COMPOSE_PROJECT_NAME` di `.env`. Kalau tidak ketemu, memakai kontainer `*_php` pertama yang berjalan. Kalau tidak ada yang berjalan, muncul pesan agar kamu menjalankan `dcu` dulu.
-- **`dcm`** sengaja tidak membuat Filament resource, karena opsi `--generate` butuh tabel yang sudah dimigrasi. Karena itu setelah `dcm` ada petunjuk langkah berikutnya.
-- **`dcr`** menghitung nama tabel dengan aturan Laravel (`Str::plural`), lalu menghapus model, controller, seeder, policy, migration `*_create_<tabel>_table.php`, serta resource Filament. **Kalau migration-nya sudah dijalankan, rollback dulu** dengan `dca migrate:rollback`.
-- **`dcp`** memakai `git pull origin main --rebase` sebelum push untuk menghindari konflik riwayat. Script mengasumsikan cabang `main`. Kalau tidak ada perubahan, tidak ada commit yang dibuat.
-
-</details>
+Penjelasan lengkap tiap perintah ada di [halaman perintah singkat](https://illhammf.github.io/boilerplate/commands/).
 
 ---
 
 # 🔁 Alur Membuat Fitur CRUD
 
 ```text
-dcm Produk      →  buat model + migration + seeder + controller
+dcm Produk              →  buat model + migration + seeder + controller
 (isi kolom di src/database/migrations/..._create_produks_table.php)
-dca migrate     →  buat tabel di database
-dcf Produk      →  buat Filament resource (form & tabel dibaca dari kolom database)
-dcp "fitur produk"   →  simpan ke GitHub
+(daftarkan kolomnya di $fillable, src/app/Models/Produk.php)
+dca migrate             →  buat tabel di database
+dcf Produk              →  buat halaman admin dari kolom tabel
+dca project:update      →  buat izin untuk halaman baru
+dcp "fitur produk"      →  simpan ke GitHub
 ```
 
+Langkah yang sama, beserta tanda selesainya, ada di halaman depan proyekmu. Versi lengkap dengan contoh kode ada di [tutorial CRUD](https://illhammf.github.io/boilerplate/tutorial-crud/).
+
 Tips:
-- Nama tabel tidak mengikuti aturan jamak bahasa Inggris? Tulis eksplisit di model: `protected $table = 'nama_tabel';`
-- Upload file: gunakan validasi `mimes:jpg,jpeg,png,pdf|max:5120` (5 MB).
+- Nama tabel tidak mengikuti aturan jamak bahasa Inggris? Tulis di model: `protected $table = 'nama_tabel';`
+- Batasi unggahan: `->maxSize(5120)` untuk 5 MB.
 - Dokumen pribadi (KTP, KK, dan sejenisnya) simpan di disk **privat**, bukan `public`.
-- Salah buat? `dcr Produk` untuk menghapus semua file-nya.
+- Salah buat? `dca migrate:rollback`, lalu `dcr Produk`.
 
 ---
 
-# 🗄️ Database & Xdebug
+# 🗄️ Database, Email & Xdebug
 
 ### Koneksi Navicat / DBeaver
 
@@ -524,78 +549,100 @@ Tips:
 |---|---|
 | Host | `127.0.0.1` |
 | Port | `13306` |
-| User | `root` |
-| Password | `p455w0rd` |
-| Database | nama proyek (contoh: `desa-bojong`) |
+| User | `laravel` |
+| Password | lihat dengan `dcinfo` (acak di setiap proyek) |
+| Database | nama proyek, contoh: `desa-bojong` |
 
-Database dibuat otomatis saat kontainer pertama menyala, dan datanya tersimpan di `db/data/` (tidak di-commit).
+### Kapan database berubah?
+
+| Kejadian | Isi database |
+|---|---|
+| `dcd` lalu `dcu`, atau laptop restart | Tetap |
+| `dca migrate` | Tetap, tabel baru ditambahkan |
+| `dct` | Tetap, tes memakai database terpisah |
+| `dci` | **Dikosongkan**, setelah kamu mengonfirmasi |
+
+### Email percobaan
+
+Semua email dari aplikasi berhenti di `http://localhost:8025`, jadi aman untuk mencoba fitur lupa password atau notifikasi.
 
 ### Mengaktifkan Xdebug
 
-Edit `.env` di root proyek:
+Ubah `XDEBUG=true` di `.env` (di root proyek, bukan `src/.env`), lalu jalankan `dcu`.
 
-```env
-XDEBUG=true
-```
+---
 
-Lalu terapkan:
+# 🔑 Login Google
 
-```sh
-dcu
-```
+Tombol **Masuk dengan Google** sudah ada, dan muncul setelah dua kunci diisi.
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/apis/credentials), lalu buat **OAuth client ID** jenis **Web application**.
+2. Isi **Authorized redirect URIs** dengan `https://localhost/auth/google/callback`.
+3. Salin kuncinya ke `src/.env`:
+
+    ```env
+    GOOGLE_CLIENT_ID=...
+    GOOGLE_CLIENT_SECRET=...
+    ```
+
+4. Buka **`https://localhost/admin/login`**, bukan alamat `.test`. Google menolak domain `.test`.
+
+Akun baru dari Google mendapat role `user` dan belum bisa membuka panel sampai kamu memberinya izin di menu **Peran**.
 
 ---
 
 # 🩺 Troubleshooting
 
-<details>
-<summary>❌ <b>502 Bad Gateway</b> atau <code>APP_KEY</code> kosong</summary>
-
-PHP belum siap atau `vendor/` tidak lengkap.
+Mulai dari sini, di folder proyek:
 
 ```bash
-docker compose logs -f php          # tunggu "Ready to serve!"
-ls src/vendor/autoload.php          # harus ada
-grep APP_KEY src/.env               # harus berisi base64:...
+dcinfo     # kontainer mana yang tidak menyala?
+dcl        # apa kata log PHP?
 ```
 
-Kalau `vendor/autoload.php` tidak ada:
+<details>
+<summary>❌ <b>502 Bad Gateway</b></summary>
+
+PHP belum siap. Jalankan `dcl`, lalu tunggu sampai muncul `Ready to serve!`. Kalau log menyebut `autoload.php`, folder `vendor/` tidak lengkap:
 
 ```bash
-docker compose stop php
 rm -rf src/vendor
-docker compose run --rm --no-deps -w /var/www/html --entrypoint composer php install
-docker compose up -d
+docker compose run --rm --no-deps --entrypoint composer php install
+dcu
 ```
 
 </details>
 
 <details>
-<summary>❌ <b><code>docker compose ps</code> kosong / port 80, 443, 13306 bentrok</b></summary>
+<summary>❌ <b><code>port is already allocated</code></b></summary>
 
-Kontainer mati karena proyek lain sedang memakai port yang sama. Hanya satu proyek yang boleh aktif.
+Proyek lain masih menyala. Hanya satu proyek yang boleh aktif.
 
 ```bash
-cd /root/perkuliahan/proyek_lain && dcd
-cd /root/perkuliahan/nama_proyek && dcu
+docker ps --format "table {{.Names}}\t{{.Ports}}"     # cari pemakainya
+cd ~/perkuliahan/proyek-lain && dcd
+cd ~/perkuliahan/nama-proyek && dcu
 ```
+
+Tidak ada kontainer yang memakainya? Tutup XAMPP, Laragon, atau IIS di Windows.
 
 </details>
 
 <details>
 <summary>❌ <b>Composer gagal 3 kali</b></summary>
 
-Biasanya DNS atau internet WSL lambat. Cek koneksi:
+Biasanya DNS atau internet WSL lambat. Cek koneksi, lalu ulangi perintah `start.sh` yang sama. Prosesnya dilanjutkan dari tahap ini.
 
 ```bash
 curl -I https://repo.packagist.org
 ```
 
-Lalu ulangi dari folder proyek:
+</details>
 
-```bash
-docker compose run --rm --no-deps -w /var/www/html --entrypoint composer php install
-```
+<details>
+<summary>❌ <b>Panel admin menampilkan 403</b></summary>
+
+Akunmu belum punya izin apa pun. Masuk sebagai admin, buka menu **Peran**, lalu beri izin ke role akun itu. Menu fitur baru tidak muncul? Jalankan `dca project:update`.
 
 </details>
 
@@ -608,30 +655,25 @@ Buat ulang token classic dengan scope `repo`, lalu perbarui:
 nano ~/boilerplate/.github-token
 ```
 
-Script juga bisa langsung meminta token baru di run yang sama (maksimal 3 kali).
+Atau jalankan `start.sh` lagi. Token baru akan diminta langsung di terminal (maksimal 3 kali).
 
 </details>
 
 <details>
 <summary>❌ <b>Tidak ada koneksi ke api.github.com / <code>Resolving timed out</code></b></summary>
 
-Itu masalah koneksi atau DNS, bukan token. Script otomatis mencoba DNS cadangan (DoH). Kalau tetap gagal, perbaiki internet-nya lalu pilih **Coba lagi**. Cek bahwa patch DoH terpasang di scriptmu:
-
-```bash
-grep -c "_doh_resolve" ~/boilerplate/start.sh    # harus lebih dari 0
-```
+Itu masalah koneksi atau DNS, bukan token. Script otomatis mencoba DNS cadangan. Kalau tetap gagal, perbaiki internetnya, lalu ulangi perintah yang sama.
 
 </details>
 
 <details>
 <summary>❌ <b>Commit awal gagal</b></summary>
 
-Identitas Git belum diset:
+Identitas Git belum diset. Isi, lalu ulangi perintah `start.sh` yang sama:
 
 ```bash
 git config --global user.name "Nama Kamu"
 git config --global user.email "emailkamu@gmail.com"
-git commit -m "🎉 Initial commit"
 ```
 
 </details>
@@ -639,30 +681,32 @@ git commit -m "🎉 Initial commit"
 <details>
 <summary>❌ <b><code>git push</code> gagal</b></summary>
 
-```bash
-git push -u origin main
-```
+Ulangi perintah `start.sh` yang sama. Kalau tertulis repo dengan nama itu sudah ada, hapus atau ganti nama repo lama di GitHub, atau pakai nama proyek lain.
 
-Kalau repo dengan nama itu sudah ada dan berisi commit lain, push akan ditolak. Hapus repo lama di GitHub, atau gunakan nama proyek lain.
+`dcp` meminta username dan password? Hubungkan SSH (langkah 7), lalu:
+
+```bash
+git remote set-url origin git@github.com:USERNAME/nama-proyek-2026.git
+```
 
 </details>
 
 <details>
 <summary>❌ <b><code>dcp</code> gagal saat pull/rebase (conflict)</b></summary>
 
-Repo ini punya GitHub Action yang memperbarui tabel **Repository Stats** di `README.md` secara otomatis. Kalau kamu ikut mengedit baris di tabel itu, git akan meminta kamu memilih salah satu. Cara menyelesaikannya:
+Kamu dan temanmu mengubah baris yang sama.
 
 1. Buka file yang konflik, lalu cari baris `<<<<<<<`, `=======`, dan `>>>>>>>`.
-2. Sisakan satu versi (untuk tabel stats, pakai versi bot), lalu hapus baris lainnya beserta ketiga tanda tadi.
+2. Sisakan isi yang benar, lalu hapus ketiga tanda tadi.
 3. Lanjutkan:
 
 ```bash
-git add README.md
+git add .
 git rebase --continue
-git push origin main
+git push
 ```
 
-Supaya tidak terulang: jangan edit tabel Repository Stats secara manual, dan jalankan `git pull --rebase` sebelum mulai mengedit.
+Mau batal? `git rebase --abort`.
 
 </details>
 
@@ -672,20 +716,15 @@ Supaya tidak terulang: jangan edit tabel Repository Stats secara manual, dan jal
 UAC ditolak atau PowerShell tidak terdeteksi. Buka **Notepad sebagai Administrator**, buka `C:\Windows\System32\drivers\etc\hosts`, lalu tambahkan:
 
 ```text
-127.0.0.1 nama_proyek.test
+127.0.0.1 nama-proyek.test
 ```
 
 </details>
 
 <details>
-<summary>❌ <b><code>mkcert</code> tidak ditemukan / sertifikat tidak dipercaya browser</b></summary>
+<summary>❌ <b>Browser menganggap situs tidak aman</b></summary>
 
-```bash
-apt install mkcert -y
-mkcert -install
-```
-
-Setelah itu restart browser.
+Windows belum mengenal sertifikat dari WSL. Ulangi bagian `certutil` di [langkah 4](#4%EF%B8%8F%E2%83%A3-install-dependencies), lalu tutup semua jendela browser. Firefox memakai daftar sertifikat sendiri, jadi coba dulu dengan Chrome atau Edge.
 
 </details>
 
@@ -699,7 +738,7 @@ Pastikan **Docker Desktop aktif**. Build pertama normalnya 5–20 menit, tunggu 
 <details>
 <summary>❌ <b>Perintah <code>code</code> tidak ditemukan</b></summary>
 
-`start.sh` mewajibkan perintah `code`. Jalankan:
+Proyek tetap dibuat, hanya VS Code yang tidak terbuka otomatis. Untuk memperbaikinya, jalankan:
 
 ```sh
 ls / | grep -E '^c$|^d$'
@@ -753,40 +792,56 @@ code .
 # ❓ FAQ
 
 **Boleh membuat banyak proyek?**
-Boleh, tapi hanya satu yang boleh menyala dalam satu waktu (port 80/443 dan 13306). Pindah dengan `dcd` lalu `dcu`.
+Boleh, tapi hanya satu yang bisa menyala dalam satu waktu. Pindah dengan `dcd` lalu `dcu`.
 
-**Apakah script aman dijalankan ulang?**
-Nama proyek yang sudah ada ditolak (folder tidak ditimpa). Blok alias di `~/.zshrc` selalu diganti, bukan ditambah dobel, dan cadangannya tersimpan di `~/.zshrc.bak`.
+**Apakah aman menjalankan `start.sh` lagi dengan nama yang sama?**
+Aman. Proyek yang sudah jadi ditolak, proyek yang belum tuntas dilanjutkan.
 
-**Aku pilih "n" waktu ditanya Docker. Apa yang terjadi?**
-File proyek tetap dibuat. Nyalakan nanti dengan `docker compose up -d --build` dari folder proyek.
+**Lupa password admin?**
+Password awalnya ada di `dcinfo`. Sudah pernah diganti di panel dan lupa? Klik **Lupa kata sandi** di halaman login, lalu buka emailnya di `http://localhost:8025`.
 
 **Bagaimana kalau teman satu tim mau menjalankan proyekku?**
-README di setiap proyek (dibuat otomatis) berisi langkah lengkapnya: clone, `cp .env.example .env`, buat sertifikat, daftarkan domain, build, lalu jalankan.
+README di setiap proyek berisi langkah lengkapnya. Password di laptop temanmu berbeda dari punyamu, dan itu memang disengaja.
 
-**Password database kok sederhana?**
-Itu hanya untuk lingkungan lokal. Jangan dipakai di server produksi.
+**Memperbarui boilerplate mengubah proyek lama?**
+Hanya perintah singkatnya (`dcu`, `dcp`, dan lainnya). Isi proyek lama tidak disentuh.
+
+**Bisa langsung dipasang di server?**
+Jangan langsung. Ini konfigurasi untuk laptop. Ikuti [panduan memasang website ke internet](ptt/Readme.md): ada cara sementara untuk demo, dan cara VPS dengan Cloudflare dan Nginx Proxy Manager.
 
 **Kenapa angka di Repository Stats berubah sendiri?**
-Tabel itu diperbarui otomatis oleh GitHub Action, jadi jangan diedit manual.
+Dikumpulkan otomatis oleh GitHub Actions.
 
 ---
 
 # 🔐 Keamanan
 
-- `.github-token` dan `.github-user` **tidak boleh** di-commit. Tambahkan keduanya ke `.gitignore` boilerplate jika belum.
-- Jangan bagikan token ke siapa pun. Kalau bocor, hapus di GitHub dan buat yang baru.
-- Pilih **private** saat membuat repo jika proyek berisi data sensitif.
-- Jangan commit data pribadi atau file upload pengguna.
-- Kredensial database bawaan hanya untuk lokal.
+Yang sudah diurus otomatis:
+
+- Password database dan admin **acak** di setiap proyek, tersimpan di `.env` yang hanya bisa dibaca olehmu.
+- Website, database, dan Mailpit hanya bisa dibuka **dari laptopmu**, bukan dari WiFi yang sama.
+- `.env`, token, sertifikat, dan cadangan database ditolak saat commit, baik oleh `start.sh` maupun `dcp`.
+- File unggahan tidak pernah dijalankan sebagai PHP. File HTML dan SVG diunduh, bukan ditampilkan.
+- Hanya akun yang punya izin yang bisa membuka panel, dan hanya `super_admin` yang bisa mengangkat `super_admin` lain.
+
+Yang tetap tugasmu:
+
+- Jangan bagikan token GitHub. Kalau bocor, hapus di GitHub dan buat yang baru.
+- Pilih **private** kalau proyek berisi data orang lain.
+- Jalankan `dcaudit` sebulan sekali. Ada celah? `docker compose exec php composer update`, lalu `dct`.
+- Jangan memberi izin mengelola **Peran** ke sembarang akun.
 
 ---
 
 # 🍎 Pengguna macOS
 
 ```sh
-./start_mac.sh
+./start_mac.sh nama_proyek
 ```
+
+Script ini memasang alat yang belum ada (Homebrew, Docker Desktop, mkcert) setelah bertanya, lalu menjalankan `start.sh` yang sama. Semua opsi dan perintah singkat juga sama.
+
+> Versi ini sudah lolos uji di bash 3.2, versi bawaan macOS, tetapi **belum dicoba di Mac sungguhan**. Kalau ada masalah, [buka issue](https://github.com/illhammf/boilerplate/issues).
 
 ---
 

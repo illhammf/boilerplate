@@ -21,7 +21,9 @@
     return raw
       .replace(/[A-Z]/g, function (c) { return c.toLowerCase(); })
       .replace(/[ _]/g, "-")
-      .replace(/[^a-z0-9-]/g, "");
+      .replace(/[^a-z0-9-]/g, "")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
   }
 
   // Kumpulkan potongan teks di dalam <code> yang memuat nama contoh
