@@ -1,16 +1,33 @@
 {
+  "node_modules/@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2": {
+    "file": "assets/archivo-latin-ext-wdth-normal-7khWdh9v.woff2",
+    "src": "node_modules/@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2": {
+    "file": "assets/archivo-latin-wdth-normal-DY7AcnAa.woff2",
+    "src": "node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/archivo/files/archivo-vietnamese-wdth-normal.woff2": {
+    "file": "assets/archivo-vietnamese-wdth-normal-rJmnGBSt.woff2",
+    "src": "node_modules/@fontsource-variable/archivo/files/archivo-vietnamese-wdth-normal.woff2"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-DN1ZmMYs.css",
+    "file": "assets/app-kxFI3i_s.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-CLHBxoRM.css",
+    "file": "assets/theme-DqUD9xZW.css",
     "src": "resources/css/filament/admin/theme.css",
     "isEntry": true
   },
+  "resources/css/welcome.css": {
+    "file": "assets/welcome-BZTAmpQV.css",
+    "src": "resources/css/welcome.css",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-eMHK6VFw.js",
+    "file": "assets/app-B9IIbDAe.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

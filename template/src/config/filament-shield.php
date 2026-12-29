@@ -22,7 +22,7 @@ return [
     'super_admin' => [
         'enabled' => true,
         'name' => 'super_admin',
-        'define_via_gate' => false,
+        'define_via_gate' => true, // super_admin melewati semua pemeriksaan izin
         'intercept_gate' => 'before', // after
     ],
 

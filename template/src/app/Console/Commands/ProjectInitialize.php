@@ -6,37 +6,34 @@ use Illuminate\Console\Command;
 
 class ProjectInitialize extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'project:init';
+    protected $signature = 'project:init {--force : Lewati konfirmasi}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Project Initialization';
+    protected $description = 'Kosongkan database, lalu isi ulang dari seeder (SEMUA DATA HILANG)';
 
-    /**
-     * Execute the console command.
-     */
-    public function handle()
+    public function handle(): int
     {
-        $this->call('migrate:fresh', [
-            '--force' => true,
-        ]);
+        if (app()->isProduction()) {
+            $this->components->error('Ditolak: project:init menghapus semua data dan tidak boleh dijalankan di production.');
+
+            return self::FAILURE;
+        }
+
+        if (! $this->option('force') && ! $this->confirm('Semua data di database akan DIHAPUS. Lanjutkan?')) {
+            $this->components->info('Dibatalkan. Data tidak berubah.');
+
+            return self::FAILURE;
+        }
+
+        $this->call('migrate:fresh', ['--force' => true]);
         $this->call('shield:generate', [
             '--all' => true,
             '--panel' => 'admin',
+            '--ignore-existing-policies' => true,
         ]);
-        $this->call('db:seed', [
-            '--force' => true,
-        ]);
-
+        $this->call('db:seed', ['--force' => true]);
         $this->call('filament:optimize-clear');
         $this->call('optimize:clear');
+
+        return self::SUCCESS;
     }
 }

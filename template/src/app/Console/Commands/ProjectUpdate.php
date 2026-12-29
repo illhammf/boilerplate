@@ -6,31 +6,25 @@ use Illuminate\Console\Command;
 
 class ProjectUpdate extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'project:update';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Project Update';
+    protected $description = 'Jalankan migration baru, buat izin dan policy yang belum ada, lalu bersihkan cache';
 
-    /**
-     * Execute the console command.
-     */
-    public function handle()
+    public function handle(): int
     {
-        $this->call('migrate');
+        if ($this->call('migrate', ['--force' => true]) !== self::SUCCESS) {
+            return self::FAILURE;
+        }
+
+        // Policy yang sudah ada tidak ditimpa, supaya aturan yang kamu tulis sendiri tetap aman
         $this->call('shield:generate', [
             '--all' => true,
             '--panel' => 'admin',
+            '--ignore-existing-policies' => true,
         ]);
         $this->call('filament:optimize-clear');
         $this->call('optimize:clear');
+
+        return self::SUCCESS;
     }
 }

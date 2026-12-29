@@ -4,13 +4,18 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\UserResource\Pages;
 use App\Models\User;
+use BezhanSalleh\FilamentShield\Support\Utils;
+use Closure;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Role;
 
 class UserResource extends Resource
 {
@@ -57,6 +62,8 @@ class UserResource extends Resource
                         Forms\Components\FileUpload::make('avatar_url')
                             ->label('Avatar')
                             ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(2048)
                             ->optimize('webp')
                             ->imageEditor()
                             ->imagePreviewHeight('250')
@@ -65,12 +72,16 @@ class UserResource extends Resource
                             ->columnSpan('full'),
                         Forms\Components\TextInput::make('email')
                             ->required()
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(255)
                             ->prefixIcon('heroicon-m-envelope')
                             ->columnSpan('full')
                             ->email(),
 
                         Forms\Components\TextInput::make('password')
                             ->password()
+                            ->revealable()
+                            ->rule(Password::defaults())
                             ->confirmed()
                             ->columnSpan(1)
                             ->dehydrateStateUsing(fn ($state) => Hash::make($state))
@@ -87,7 +98,21 @@ class UserResource extends Resource
                         Forms\Components\Select::make('roles')
                             ->required()
                             ->multiple()
-                            ->relationship('roles', 'name')
+                            // Hanya super_admin yang boleh mengangkat super_admin lain
+                            ->relationship('roles', 'name', fn (Builder $query) => $query->unless(
+                                auth()->user()->hasRole(Utils::getSuperAdminName()),
+                                fn (Builder $query) => $query->where('name', '!=', Utils::getSuperAdminName()),
+                            ))
+                            ->preload()
+                            // Menyembunyikan pilihan saja tidak cukup: permintaannya bisa dipalsukan
+                            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail) {
+                                $superAdmin = Role::firstWhere('name', Utils::getSuperAdminName());
+
+                                if ($superAdmin && in_array($superAdmin->getKey(), (array) $value)
+                                    && ! auth()->user()->hasRole($superAdmin)) {
+                                    $fail('Hanya super admin yang boleh memberikan role ini.');
+                                }
+                            })
                             ->label('Roles'),
                     ])
                     ->columns(1),

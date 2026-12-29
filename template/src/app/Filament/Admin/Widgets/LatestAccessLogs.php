@@ -81,7 +81,7 @@ class LatestAccessLogs extends BaseWidget
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label(__('filament-logger::filament-logger.resource.label.logged_at'))
-                    ->dateTime(config('d/m/Y H:i A'))
+                    ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
             ->paginated(false);

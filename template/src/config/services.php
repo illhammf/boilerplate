@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    /*
+    | Kosongkan kedua kunci untuk mematikan login Google. Kalau redirect kosong, alamat
+    | baliknya adalah /auth/google/callback di domain yang sedang dibuka.
+    */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
 ];

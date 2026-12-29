@@ -99,6 +99,8 @@ class EditProfile extends BaseEditProfile
                             ->label('Avatar')
                             ->directory('avatars')
                             ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(2048)
                             ->panelAspectRatio('5:4')
                             ->panelLayout('integrated')
                             ->inlineLabel(false)
